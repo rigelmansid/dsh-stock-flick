@@ -1,0 +1,70 @@
+{
+  "name": "dsh-stock-flick",
+  "version": "0.1.0",
+  "description": "A-share market heatmap, watchlist and portfolio for DeepSeek Harness — 31 SW sectors, 131 industries, 5,581 stocks, intraday charts and rule-based trend analysis.",
+  "meta": {
+    "title": "stock flick · A股行业云图",
+    "description": "A 股行业云图、自选盯盘与持仓管理：31 个申万一级 / 131 个二级 / 5581 只个股，分时与 K 线、量化研判、预警和收益曲线。"
+  },
+  "type": "module",
+  "main": "./index.js",
+  "icon": "./icon.svg",
+  "author": "rigelmansid",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rigelmansid/dsh-stock-flick.git"
+  },
+  "homepage": "https://github.com/rigelmansid/dsh-stock-flick#readme",
+  "bugs": {
+    "url": "https://github.com/rigelmansid/dsh-stock-flick/issues"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "stock",
+    "a-share",
+    "heatmap",
+    "watchlist",
+    "portfolio"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib/*.js",
+    "lib/app.css",
+    "seed/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "README.en.md",
+    "docs/screenshots/*.png",
+    "docs/icon-180.png"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check client.js"
+  }
+}

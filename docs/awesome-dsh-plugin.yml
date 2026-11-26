@@ -1,0 +1,7 @@
+url: https://github.com/rigelmansid/dsh-stock-flick
+name: rigelmansid/dsh-stock-flick
+category: ui
+description:
+  en: 'A-share industry heatmap, watchlist and portfolio for DeepSeek Harness: 31 Shenwan sectors, 131 industries and 5,581 stocks in two nested treemaps with float/total cap and turnover sizing; 1/3/5-day intraday charts and daily/weekly/monthly candles with crosshair; rule-based trend analysis; editable trade ledger with realized P&L and a daily P&L curve; price/percent alerts and JSON export. Its HTTP routes have no DSH access check, so a web page open in your browser could call them.'
+  zh: 'DeepSeek Harness 的 A 股行业云图、自选盯盘与持仓管理：31 个申万一级、131 个二级、5581 只个股的两层云图，面积可按流通市值/总市值/成交额切换；1/3/5 日分时与日周月 K 线（十字光标）；规则化趋势研判；可编辑交易流水、已实现盈亏与组合收益曲线；价格/涨跌幅预警与 JSON 导出。插件的 HTTP 路由没有 DSH 访问校验，浏览器里打开的任意网页都可以调用它们。'
+icon: https://raw.githubusercontent.com/rigelmansid/dsh-stock-flick/main/docs/icon-180.png
