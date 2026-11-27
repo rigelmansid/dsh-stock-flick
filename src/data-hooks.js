@@ -207,6 +207,18 @@
         return () => { clearInterval(t); clearInterval(c); };
       }, [loadSnapshot]);
 
+      /* 首次打开时 Host 会先回随包种子、后台再抓实时报价；种子旧就补两次快速刷新 */
+      const refreshedOnce = useRef(false);
+      useEffect(() => {
+        if (!snap || refreshedOnce.current) return undefined;
+        refreshedOnce.current = true;
+        const gen = Date.parse(snap.meta?.generatedAt || '');
+        if (gen && Date.now() - gen < 60_000) return undefined;
+        const a = setTimeout(() => loadSnapshot(true), 4000);
+        const b = setTimeout(() => loadSnapshot(true), 9000);
+        return () => { clearTimeout(a); clearTimeout(b); };
+      }, [snap, loadSnapshot]);
+
       useEffect(() => {
         if (!snapshotAt) return;
         setCountdown(15);

@@ -10,7 +10,7 @@
     };
     const finiteVal = (v) => typeof v === 'number' && Number.isFinite(v);
 
-    const fmtPrice = (v) => (v == null ? '—' : Number(v).toFixed(2));
+    const fmtPrice = (v) => (v == null ? '—' : Number(v).toFixed(3));
     const fmtPct = (v) => (v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%');
     const fmtMoney = (v) => {
       if (v == null) return '—';
@@ -385,7 +385,7 @@
       };
     }
 
-    function fmtLevel(v) { return v == null ? '—' : Number(v).toFixed(2); }
+    function fmtLevel(v) { return v == null ? '—' : Number(v).toFixed(3); }
     function watchScenario(a) {
       if (!a) return '';
       const r = a.levels.resistance1;
@@ -497,4 +497,4 @@
     }
 
     const condText = (a) =>
-      `${a.kind === 'pct' ? '涨跌幅' : '价格'} ${a.op === '>=' ? '≥' : '≤'} ${a.kind === 'pct' ? Number(a.value).toFixed(2) + '%' : Number(a.value).toFixed(2)}`;
+      `${a.kind === 'pct' ? '涨跌幅' : '价格'} ${a.op === '>=' ? '≥' : '≤'} ${a.kind === 'pct' ? Number(a.value).toFixed(2) + '%' : Number(a.value).toFixed(3)}`;

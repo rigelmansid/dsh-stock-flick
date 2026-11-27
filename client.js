@@ -17,7 +17,7 @@ window.__ModuleLoader__.load({
     };
     const finiteVal = (v) => typeof v === 'number' && Number.isFinite(v);
 
-    const fmtPrice = (v) => (v == null ? '—' : Number(v).toFixed(2));
+    const fmtPrice = (v) => (v == null ? '—' : Number(v).toFixed(3));
     const fmtPct = (v) => (v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(2) + '%');
     const fmtMoney = (v) => {
       if (v == null) return '—';
@@ -392,7 +392,7 @@ window.__ModuleLoader__.load({
       };
     }
 
-    function fmtLevel(v) { return v == null ? '—' : Number(v).toFixed(2); }
+    function fmtLevel(v) { return v == null ? '—' : Number(v).toFixed(3); }
     function watchScenario(a) {
       if (!a) return '';
       const r = a.levels.resistance1;
@@ -504,7 +504,7 @@ window.__ModuleLoader__.load({
     }
 
     const condText = (a) =>
-      `${a.kind === 'pct' ? '涨跌幅' : '价格'} ${a.op === '>=' ? '≥' : '≤'} ${a.kind === 'pct' ? Number(a.value).toFixed(2) + '%' : Number(a.value).toFixed(2)}`;
+      `${a.kind === 'pct' ? '涨跌幅' : '价格'} ${a.op === '>=' ? '≥' : '≤'} ${a.kind === 'pct' ? Number(a.value).toFixed(2) + '%' : Number(a.value).toFixed(3)}`;
 
     /* ------------------------------------------------------- 数据 hooks */
 
@@ -714,6 +714,18 @@ window.__ModuleLoader__.load({
         const c = setInterval(() => setCountdown((n) => (n <= 1 ? 15 : n - 1)), 1000);
         return () => { clearInterval(t); clearInterval(c); };
       }, [loadSnapshot]);
+
+      /* 首次打开时 Host 会先回随包种子、后台再抓实时报价；种子旧就补两次快速刷新 */
+      const refreshedOnce = useRef(false);
+      useEffect(() => {
+        if (!snap || refreshedOnce.current) return undefined;
+        refreshedOnce.current = true;
+        const gen = Date.parse(snap.meta?.generatedAt || '');
+        if (gen && Date.now() - gen < 60_000) return undefined;
+        const a = setTimeout(() => loadSnapshot(true), 4000);
+        const b = setTimeout(() => loadSnapshot(true), 9000);
+        return () => { clearTimeout(a); clearTimeout(b); };
+      }, [snap, loadSnapshot]);
 
       useEffect(() => {
         if (!snapshotAt) return;
@@ -946,7 +958,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'price-row' },
             h('span', { className: 'price ' + signCls(s.pct) }, fmtPrice(s.price)),
             h('span', { className: 'chg ' + signCls(s.pct) }, fmtPct(s.pct)),
-            h('span', { className: 'chg ' + signCls(s.pct) }, s.price != null && s.prevClose != null ? fmtSigned(s.price - s.prevClose, 2) : '—'),
+            h('span', { className: 'chg ' + signCls(s.pct) }, s.price != null && s.prevClose != null ? fmtSigned(s.price - s.prevClose, 3) : '—'),
           ),
         ),
         h('div', { className: 'spark' },
@@ -959,7 +971,7 @@ window.__ModuleLoader__.load({
             ] : null,
           ),
           h('div', { className: 'spark-note' },
-            spark ? `分时 · 昨收 ${spark.base.toFixed(2)} · ${spark.n} 点`
+            spark ? `分时 · 昨收 ${spark.base.toFixed(3)} · ${spark.n} 点`
               : minute.failed ? '分时不可用（接口受限）' : '分时加载中…'),
         ),
         h('div', { className: 'grid' },
@@ -1242,7 +1254,7 @@ window.__ModuleLoader__.load({
           geomRef.current = null;
           return;
         }
-        const padL = 8, padR = 84, padT = 18, padB = 22;
+        const padL = 8, padR = 100, padT = 18, padB = 22;
         const cw = Math.max(10, W - padL - padR);
         const ch = Math.max(10, H - padT - padB);
         const priceH = ch * 0.72;
@@ -1285,8 +1297,8 @@ window.__ModuleLoader__.load({
           ctx.setLineDash([]);
           const tone = p > 0 ? '#ff6b7a' : p < 0 ? '#48d597' : '#5b6574';
           ctx.fillStyle = tone;
-          ctx.fillText(price.toFixed(2), padL + cw + 4, yy);
-          ctx.fillText(`${p > 0 ? '+' : ''}${p.toFixed(2)}%`, padL + cw + 50, yy);
+          ctx.fillText(price.toFixed(3), padL + cw + 4, yy);
+          ctx.fillText(`${p > 0 ? '+' : ''}${p.toFixed(2)}%`, padL + cw + 56, yy);
         }
 
         ctx.textAlign = 'center';
@@ -1399,11 +1411,11 @@ window.__ModuleLoader__.load({
           ctx.fill();
           ctx.fillStyle = '#2a3140';
           const tagY = clamp(yy - 8, padT, padT + priceH - 16);
-          ctx.fillRect(padL + cw + 1, tagY, 46, 16);
+          ctx.fillRect(padL + cw + 1, tagY, 58, 16);
           ctx.fillStyle = '#e6eaf0';
           ctx.textAlign = 'left';
           ctx.font = '10px "SF Mono",Menlo,monospace';
-          ctx.fillText(b.price.toFixed(2), padL + cw + 5, tagY + 8);
+          ctx.fillText(b.price.toFixed(3), padL + cw + 5, tagY + 8);
         }
 
         geomRef.current = { xs: bars.map((_, i) => X(xVals[i])), bars };
@@ -1471,7 +1483,7 @@ window.__ModuleLoader__.load({
           ctx.strokeStyle = '#1b212b';
           ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + cw, yy); ctx.stroke();
           ctx.fillStyle = '#5b6574';
-          ctx.fillText(v.toFixed(2), padL + cw + 4, yy);
+          ctx.fillText(v.toFixed(3), padL + cw + 4, yy);
         }
 
         const vmax = Math.max(1, ...vis.map((b) => b.v || 0));
@@ -1536,11 +1548,11 @@ window.__ModuleLoader__.load({
           ctx.setLineDash([]);
           const tagY = clamp(yy - 8, padT, padT + priceH - 16);
           ctx.fillStyle = '#2a3140';
-          ctx.fillRect(padL + cw + 1, tagY, 50, 16);
+          ctx.fillRect(padL + cw + 1, tagY, 58, 16);
           ctx.fillStyle = '#e6eaf0';
           ctx.textAlign = 'left';
           ctx.font = '10px "SF Mono",Menlo,monospace';
-          ctx.fillText(b.c.toFixed(2), padL + cw + 5, tagY + 8);
+          ctx.fillText(b.c.toFixed(3), padL + cw + 5, tagY + 8);
         }
 
         geomRef.current = { xs: vis.map((_, i) => cx(i)), vis };
@@ -1740,7 +1752,7 @@ window.__ModuleLoader__.load({
             ),
             h('div', { className: 'wd-price-row' },
               h('span', { className: 'wd-price ' + signCls(stock.pct) }, fmtPrice(stock.price)),
-              h('span', { className: 'wd-change ' + signCls(stock.pct) }, `${chg == null ? '—' : fmtSigned(chg, 2)} ${fmtPct(stock.pct)}`),
+              h('span', { className: 'wd-change ' + signCls(stock.pct) }, `${chg == null ? '—' : fmtSigned(chg, 3)} ${fmtPct(stock.pct)}`),
             ),
             h('div', { className: 'wd-asof' }, `最新交易日 ${analysis?.lastDate || '—'} · 行情时间 ${fmtQuoteTs(stock.ts)}`),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 6 } },
@@ -1800,9 +1812,9 @@ window.__ModuleLoader__.load({
               h('span', { className: 'wd-minute-head' },
                 mb ? [
                   h('span', { className: 'mh-time', key: 't' }, `${mb.t.slice(5, 10)} ${mb.time}`),
-                  h('span', { className: 'mh-price ' + signCls(mbPct), key: 'p' }, mb.price.toFixed(2)),
+                  h('span', { className: 'mh-price ' + signCls(mbPct), key: 'p' }, mb.price.toFixed(3)),
                   h('span', { className: 'mh-pct ' + signCls(mbPct), key: 'c' }, fmtPct(mbPct)),
-                  h('span', { className: 'mh-avg', key: 'a' }, '均 ', h('b', null, mb.avg.toFixed(2))),
+                  h('span', { className: 'mh-avg', key: 'a' }, '均 ', h('b', null, mb.avg.toFixed(3))),
                 ] : h('span', { className: 'mh-time' },
                   minute.failed ? '分时数据加载失败' : minute.loading ? '加载中…' : '暂无分时数据'),
               ),
@@ -1812,8 +1824,8 @@ window.__ModuleLoader__.load({
               mb ? [
                 h('span', { className: 'ml-price', key: 'p' },
                   h('i', { style: { background: mbPct >= 0 ? 'var(--up)' : 'var(--down)' } }),
-                  '价格 ', h('b', { className: signCls(mbPct) }, mb.price.toFixed(2))),
-                h('span', { className: 'ml-avg', key: 'a' }, h('i', null), '均价 ', h('b', null, mb.avg.toFixed(2))),
+                  '价格 ', h('b', { className: signCls(mbPct) }, mb.price.toFixed(3))),
+                h('span', { className: 'ml-avg', key: 'a' }, h('i', null), '均价 ', h('b', null, mb.avg.toFixed(3))),
                 h('span', { className: 'ml-time', key: 't' }, `← ${mb.t.slice(5, 10)} ${mb.time}`),
               ] : null,
             ),
@@ -2123,16 +2135,12 @@ window.__ModuleLoader__.load({
       const byCode = useMemo(() => new Map((snap?.stocks || []).map((s) => [s.code, s])), [snap]);
       const [code, setCode] = useState(seed?.code || '');
       const [side, setSide] = useState(seed?.side || 'buy');
-      const [price, setPrice] = useState(seed?.price != null ? Number(seed.price).toFixed(2) : '');
+      const [price, setPrice] = useState(seed?.price != null ? Number(seed.price).toFixed(3) : '');
       const [shares, setShares] = useState(seed?.shares != null ? String(Math.round(seed.shares)) : '');
       const [msg, setMsg] = useState('');
 
       const s = byCode.get(code);
       const holding = db.holdings.find((hobj) => hobj.code === code);
-
-      useEffect(() => {
-        if (code && !seed?.price && s?.price != null) setPrice(s.price.toFixed(2));
-      }, [code, s?.price, seed?.price]);
 
       const hint = s
         ? `${s.name} · 现价 ${fmtPrice(s.price)}（${fmtPct(s.pct)}）` +
@@ -2144,8 +2152,18 @@ window.__ModuleLoader__.load({
         const c = String(code).trim().padStart(6, '0');
         const stock = byCode.get(c);
         if (!stock) { setMsg('代码不在快照覆盖范围'); return; }
-        const p = Number(price);
-        const n = Math.floor(Number(shares));
+        const priceText = String(price).trim();
+        if (!/^\d+(?:\.\d{1,3})?$/.test(priceText)) {
+          setMsg('价格要填数字，最多 3 位小数（如 36.208）');
+          return;
+        }
+        const sharesText = String(shares).trim();
+        if (!/^\d+$/.test(sharesText)) {
+          setMsg('股数要填整数');
+          return;
+        }
+        const p = Math.round(Number(priceText) * 1000) / 1000;
+        const n = parseInt(sharesText, 10);
         if (!(p > 0) || !(n > 0)) { setMsg('价格和股数要大于 0'); return; }
 
         if (mode === 'edit') {
@@ -2160,7 +2178,7 @@ window.__ModuleLoader__.load({
           let holdings = replayTrades(db.holdings, trades, oldCode, baseOld, byCode.get(oldCode)?.name || oldCode);
           if (c !== oldCode) holdings = replayTrades(holdings, trades, c, baseNew, stock.name);
           updateDb((d) => ({ ...d, holdings, trades }));
-          pushToast('流水已更新', `${stock.name} ${side === 'buy' ? '买入' : '卖出'} ${n} 股 @ ${p.toFixed(2)}`);
+          pushToast('流水已更新', `${stock.name} ${side === 'buy' ? '买入' : '卖出'} ${n} 股 @ ${p.toFixed(3)}`);
           onClose();
           return;
         }
@@ -2196,7 +2214,7 @@ window.__ModuleLoader__.load({
         const trades = [trade, ...db.trades].slice(0, 500).sort((a, b) => a.t - b.t);
         updateDb((d) => ({ ...d, holdings, trades }));
         pushToast(side === 'buy' ? '已买入' : '已卖出',
-          `${stock.name} ${actual} 股 @ ${p.toFixed(2)}` + (side === 'sell' ? `，已实现 ${fmtSigned(realized)}` : ''));
+          `${stock.name} ${actual} 股 @ ${p.toFixed(3)}` + (side === 'sell' ? `，已实现 ${fmtSigned(realized)}` : ''));
         onClose();
       };
 
@@ -2210,7 +2228,15 @@ window.__ModuleLoader__.load({
             h('label', null, '代码',
               h('input', {
                 className: 'input mono', value: code, placeholder: '6 位代码', autoComplete: 'off', required: true,
-                onChange: (e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setMsg(''); },
+                onChange: (e) => {
+                  const next = e.target.value.replace(/\D/g, '').slice(0, 6);
+                  setCode(next);
+                  setMsg('');
+                  if (mode !== 'edit' && next.length === 6) {
+                    const st = byCode.get(next);
+                    if (st?.price != null) setPrice(Number(st.price).toFixed(3));
+                  }
+                },
                 autoFocus: !seed?.code,
               }),
             ),
@@ -2222,13 +2248,15 @@ window.__ModuleLoader__.load({
             ),
             h('label', null, '价格',
               h('input', {
-                className: 'input mono', type: 'number', step: '0.01', min: '0.01', value: price, required: true,
+                className: 'input mono', type: 'text', inputMode: 'decimal', value: price,
+                placeholder: '如 36.208', required: true,
                 onChange: (e) => { setPrice(e.target.value); setMsg(''); },
               }),
             ),
             h('label', null, '股数',
               h('input', {
-                className: 'input mono', type: 'number', step: '1', min: '1', value: shares, placeholder: '如 100 / 200 / 400', required: true,
+                className: 'input mono', type: 'text', inputMode: 'numeric', value: shares,
+                placeholder: '如 100 / 200 / 400', required: true,
                 onChange: (e) => { setShares(e.target.value); setMsg(''); },
                 autoFocus: Boolean(seed?.code),
               }),
@@ -2321,15 +2349,25 @@ window.__ModuleLoader__.load({
                     h('td', { className: signCls(r.pct) }, fmtPrice(r.price)),
                     h('td', { className: signCls(r.pct) }, fmtPct(r.pct)),
                     h('td', null, h('input', {
-                      className: 'ed', type: 'number', min: '0', step: '1', defaultValue: String(r.shares),
+                      className: 'ed', type: 'text', inputMode: 'numeric', defaultValue: String(r.shares),
                       key: `sh-${r.code}-${r.shares}`,
-                      onBlur: (e) => { if (Number(e.target.value) !== r.shares) setHold(r.code, 'shares', e.target.value); },
+                      onBlur: (e) => {
+                        const raw = e.target.value.trim();
+                        if (!/^\d+$/.test(raw)) { e.target.value = String(r.shares); return; }
+                        const v = parseInt(raw, 10);
+                        if (v !== r.shares) setHold(r.code, 'shares', v);
+                      },
                       onKeyDown: (e) => { if (e.key === 'Enter') e.currentTarget.blur(); },
                     })),
                     h('td', null, h('input', {
-                      className: 'ed', type: 'number', min: '0', step: '0.001', defaultValue: r.cost.toFixed(3),
+                      className: 'ed', type: 'text', inputMode: 'decimal', defaultValue: r.cost.toFixed(3),
                       key: `co-${r.code}-${r.cost}`,
-                      onBlur: (e) => { if (Math.abs(Number(e.target.value) - r.cost) > 1e-9) setHold(r.code, 'cost', e.target.value); },
+                      onBlur: (e) => {
+                        const raw = e.target.value.trim();
+                        if (!/^\d+(?:\.\d{1,3})?$/.test(raw)) { e.target.value = r.cost.toFixed(3); return; }
+                        const v = Math.round(Number(raw) * 1000) / 1000;
+                        if (Math.abs(v - r.cost) > 1e-9) setHold(r.code, 'cost', v);
+                      },
                       onKeyDown: (e) => { if (e.key === 'Enter') e.currentTarget.blur(); },
                     })),
                     h('td', null, fmtMoney(r.mv)),
@@ -2412,7 +2450,9 @@ window.__ModuleLoader__.load({
         const c = String(code).trim().padStart(6, '0');
         const s = byCode.get(c);
         if (!s) { setMsg('代码不在快照覆盖范围'); return; }
-        const v = Number(value);
+        const raw = String(value).trim();
+        if (!/^-?\d+(?:\.\d{1,3})?$/.test(raw)) { setMsg('阈值要填数字，最多 3 位小数'); return; }
+        const v = Math.round(Number(raw) * 1000) / 1000;
         if (!Number.isFinite(v)) { setMsg('阈值要填数字'); return; }
         if (kind === 'price' && v <= 0) { setMsg('价格阈值要大于 0'); return; }
         if (kind === 'pct' && v === 0) { setMsg('涨跌幅阈值不能为 0'); return; }
@@ -2453,7 +2493,8 @@ window.__ModuleLoader__.load({
               h('option', { value: '<=' }, '≤'),
             ),
             h('input', {
-              className: 'input mono', type: 'number', step: '0.01', value, placeholder: '阈值', required: true,
+              className: 'input mono', type: 'text', inputMode: 'decimal', value,
+              placeholder: '阈值（最多 3 位小数）', required: true,
               onChange: (e) => { setValue(e.target.value); setMsg(''); },
             }),
             h('button', { className: 'btn primary full' }, '添加预警'),
@@ -2588,7 +2629,7 @@ window.__ModuleLoader__.load({
           ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + cw, yy); ctx.stroke();
           ctx.fillStyle = '#5b6574';
-          ctx.fillText(v.toFixed(2), padL + cw + 6, yy);
+          ctx.fillText(v.toFixed(3), padL + cw + 6, yy);
         }
         ctx.strokeStyle = '#1b212b';
         ctx.beginPath(); ctx.moveTo(padL, volTop + volH); ctx.lineTo(padL + cw, volTop + volH); ctx.stroke();
@@ -2655,7 +2696,7 @@ window.__ModuleLoader__.load({
           ctx.setLineDash([]);
           ctx.fillStyle = '#ffd400';
           ctx.textAlign = 'left';
-          ctx.fillText('成本 ' + cost.toFixed(2), padL + 4, yy - 8);
+          ctx.fillText('成本 ' + cost.toFixed(3), padL + 4, yy - 8);
         }
 
         if (hover != null && vis[clamp(hover, 0, vis.length - 1)]) {
@@ -2673,7 +2714,7 @@ window.__ModuleLoader__.load({
           ctx.fillRect(padL + cw + 2, tagY, 62, 18);
           ctx.fillStyle = '#e6eaf0';
           ctx.textAlign = 'left';
-          ctx.fillText(b.c.toFixed(2), padL + cw + 6, tagY + 9);
+          ctx.fillText(b.c.toFixed(3), padL + cw + 6, tagY + 9);
         }
       }, [size, bars, count, end, hover, cost, period, k.loading]);
 

@@ -79,7 +79,7 @@
           geomRef.current = null;
           return;
         }
-        const padL = 8, padR = 84, padT = 18, padB = 22;
+        const padL = 8, padR = 100, padT = 18, padB = 22;
         const cw = Math.max(10, W - padL - padR);
         const ch = Math.max(10, H - padT - padB);
         const priceH = ch * 0.72;
@@ -122,8 +122,8 @@
           ctx.setLineDash([]);
           const tone = p > 0 ? '#ff6b7a' : p < 0 ? '#48d597' : '#5b6574';
           ctx.fillStyle = tone;
-          ctx.fillText(price.toFixed(2), padL + cw + 4, yy);
-          ctx.fillText(`${p > 0 ? '+' : ''}${p.toFixed(2)}%`, padL + cw + 50, yy);
+          ctx.fillText(price.toFixed(3), padL + cw + 4, yy);
+          ctx.fillText(`${p > 0 ? '+' : ''}${p.toFixed(2)}%`, padL + cw + 56, yy);
         }
 
         ctx.textAlign = 'center';
@@ -236,11 +236,11 @@
           ctx.fill();
           ctx.fillStyle = '#2a3140';
           const tagY = clamp(yy - 8, padT, padT + priceH - 16);
-          ctx.fillRect(padL + cw + 1, tagY, 46, 16);
+          ctx.fillRect(padL + cw + 1, tagY, 58, 16);
           ctx.fillStyle = '#e6eaf0';
           ctx.textAlign = 'left';
           ctx.font = '10px "SF Mono",Menlo,monospace';
-          ctx.fillText(b.price.toFixed(2), padL + cw + 5, tagY + 8);
+          ctx.fillText(b.price.toFixed(3), padL + cw + 5, tagY + 8);
         }
 
         geomRef.current = { xs: bars.map((_, i) => X(xVals[i])), bars };
@@ -308,7 +308,7 @@
           ctx.strokeStyle = '#1b212b';
           ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + cw, yy); ctx.stroke();
           ctx.fillStyle = '#5b6574';
-          ctx.fillText(v.toFixed(2), padL + cw + 4, yy);
+          ctx.fillText(v.toFixed(3), padL + cw + 4, yy);
         }
 
         const vmax = Math.max(1, ...vis.map((b) => b.v || 0));
@@ -373,11 +373,11 @@
           ctx.setLineDash([]);
           const tagY = clamp(yy - 8, padT, padT + priceH - 16);
           ctx.fillStyle = '#2a3140';
-          ctx.fillRect(padL + cw + 1, tagY, 50, 16);
+          ctx.fillRect(padL + cw + 1, tagY, 58, 16);
           ctx.fillStyle = '#e6eaf0';
           ctx.textAlign = 'left';
           ctx.font = '10px "SF Mono",Menlo,monospace';
-          ctx.fillText(b.c.toFixed(2), padL + cw + 5, tagY + 8);
+          ctx.fillText(b.c.toFixed(3), padL + cw + 5, tagY + 8);
         }
 
         geomRef.current = { xs: vis.map((_, i) => cx(i)), vis };

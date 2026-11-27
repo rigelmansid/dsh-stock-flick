@@ -102,16 +102,12 @@
       const byCode = useMemo(() => new Map((snap?.stocks || []).map((s) => [s.code, s])), [snap]);
       const [code, setCode] = useState(seed?.code || '');
       const [side, setSide] = useState(seed?.side || 'buy');
-      const [price, setPrice] = useState(seed?.price != null ? Number(seed.price).toFixed(2) : '');
+      const [price, setPrice] = useState(seed?.price != null ? Number(seed.price).toFixed(3) : '');
       const [shares, setShares] = useState(seed?.shares != null ? String(Math.round(seed.shares)) : '');
       const [msg, setMsg] = useState('');
 
       const s = byCode.get(code);
       const holding = db.holdings.find((hobj) => hobj.code === code);
-
-      useEffect(() => {
-        if (code && !seed?.price && s?.price != null) setPrice(s.price.toFixed(2));
-      }, [code, s?.price, seed?.price]);
 
       const hint = s
         ? `${s.name} · 现价 ${fmtPrice(s.price)}（${fmtPct(s.pct)}）` +
@@ -123,8 +119,18 @@
         const c = String(code).trim().padStart(6, '0');
         const stock = byCode.get(c);
         if (!stock) { setMsg('代码不在快照覆盖范围'); return; }
-        const p = Number(price);
-        const n = Math.floor(Number(shares));
+        const priceText = String(price).trim();
+        if (!/^\d+(?:\.\d{1,3})?$/.test(priceText)) {
+          setMsg('价格要填数字，最多 3 位小数（如 36.208）');
+          return;
+        }
+        const sharesText = String(shares).trim();
+        if (!/^\d+$/.test(sharesText)) {
+          setMsg('股数要填整数');
+          return;
+        }
+        const p = Math.round(Number(priceText) * 1000) / 1000;
+        const n = parseInt(sharesText, 10);
         if (!(p > 0) || !(n > 0)) { setMsg('价格和股数要大于 0'); return; }
 
         if (mode === 'edit') {
@@ -139,7 +145,7 @@
           let holdings = replayTrades(db.holdings, trades, oldCode, baseOld, byCode.get(oldCode)?.name || oldCode);
           if (c !== oldCode) holdings = replayTrades(holdings, trades, c, baseNew, stock.name);
           updateDb((d) => ({ ...d, holdings, trades }));
-          pushToast('流水已更新', `${stock.name} ${side === 'buy' ? '买入' : '卖出'} ${n} 股 @ ${p.toFixed(2)}`);
+          pushToast('流水已更新', `${stock.name} ${side === 'buy' ? '买入' : '卖出'} ${n} 股 @ ${p.toFixed(3)}`);
           onClose();
           return;
         }
@@ -175,7 +181,7 @@
         const trades = [trade, ...db.trades].slice(0, 500).sort((a, b) => a.t - b.t);
         updateDb((d) => ({ ...d, holdings, trades }));
         pushToast(side === 'buy' ? '已买入' : '已卖出',
-          `${stock.name} ${actual} 股 @ ${p.toFixed(2)}` + (side === 'sell' ? `，已实现 ${fmtSigned(realized)}` : ''));
+          `${stock.name} ${actual} 股 @ ${p.toFixed(3)}` + (side === 'sell' ? `，已实现 ${fmtSigned(realized)}` : ''));
         onClose();
       };
 
@@ -189,7 +195,15 @@
             h('label', null, '代码',
               h('input', {
                 className: 'input mono', value: code, placeholder: '6 位代码', autoComplete: 'off', required: true,
-                onChange: (e) => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setMsg(''); },
+                onChange: (e) => {
+                  const next = e.target.value.replace(/\D/g, '').slice(0, 6);
+                  setCode(next);
+                  setMsg('');
+                  if (mode !== 'edit' && next.length === 6) {
+                    const st = byCode.get(next);
+                    if (st?.price != null) setPrice(Number(st.price).toFixed(3));
+                  }
+                },
                 autoFocus: !seed?.code,
               }),
             ),
@@ -201,13 +215,15 @@
             ),
             h('label', null, '价格',
               h('input', {
-                className: 'input mono', type: 'number', step: '0.01', min: '0.01', value: price, required: true,
+                className: 'input mono', type: 'text', inputMode: 'decimal', value: price,
+                placeholder: '如 36.208', required: true,
                 onChange: (e) => { setPrice(e.target.value); setMsg(''); },
               }),
             ),
             h('label', null, '股数',
               h('input', {
-                className: 'input mono', type: 'number', step: '1', min: '1', value: shares, placeholder: '如 100 / 200 / 400', required: true,
+                className: 'input mono', type: 'text', inputMode: 'numeric', value: shares,
+                placeholder: '如 100 / 200 / 400', required: true,
                 onChange: (e) => { setShares(e.target.value); setMsg(''); },
                 autoFocus: Boolean(seed?.code),
               }),
@@ -300,15 +316,25 @@
                     h('td', { className: signCls(r.pct) }, fmtPrice(r.price)),
                     h('td', { className: signCls(r.pct) }, fmtPct(r.pct)),
                     h('td', null, h('input', {
-                      className: 'ed', type: 'number', min: '0', step: '1', defaultValue: String(r.shares),
+                      className: 'ed', type: 'text', inputMode: 'numeric', defaultValue: String(r.shares),
                       key: `sh-${r.code}-${r.shares}`,
-                      onBlur: (e) => { if (Number(e.target.value) !== r.shares) setHold(r.code, 'shares', e.target.value); },
+                      onBlur: (e) => {
+                        const raw = e.target.value.trim();
+                        if (!/^\d+$/.test(raw)) { e.target.value = String(r.shares); return; }
+                        const v = parseInt(raw, 10);
+                        if (v !== r.shares) setHold(r.code, 'shares', v);
+                      },
                       onKeyDown: (e) => { if (e.key === 'Enter') e.currentTarget.blur(); },
                     })),
                     h('td', null, h('input', {
-                      className: 'ed', type: 'number', min: '0', step: '0.001', defaultValue: r.cost.toFixed(3),
+                      className: 'ed', type: 'text', inputMode: 'decimal', defaultValue: r.cost.toFixed(3),
                       key: `co-${r.code}-${r.cost}`,
-                      onBlur: (e) => { if (Math.abs(Number(e.target.value) - r.cost) > 1e-9) setHold(r.code, 'cost', e.target.value); },
+                      onBlur: (e) => {
+                        const raw = e.target.value.trim();
+                        if (!/^\d+(?:\.\d{1,3})?$/.test(raw)) { e.target.value = r.cost.toFixed(3); return; }
+                        const v = Math.round(Number(raw) * 1000) / 1000;
+                        if (Math.abs(v - r.cost) > 1e-9) setHold(r.code, 'cost', v);
+                      },
                       onKeyDown: (e) => { if (e.key === 'Enter') e.currentTarget.blur(); },
                     })),
                     h('td', null, fmtMoney(r.mv)),

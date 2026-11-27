@@ -208,7 +208,7 @@
           h('div', { className: 'price-row' },
             h('span', { className: 'price ' + signCls(s.pct) }, fmtPrice(s.price)),
             h('span', { className: 'chg ' + signCls(s.pct) }, fmtPct(s.pct)),
-            h('span', { className: 'chg ' + signCls(s.pct) }, s.price != null && s.prevClose != null ? fmtSigned(s.price - s.prevClose, 2) : '—'),
+            h('span', { className: 'chg ' + signCls(s.pct) }, s.price != null && s.prevClose != null ? fmtSigned(s.price - s.prevClose, 3) : '—'),
           ),
         ),
         h('div', { className: 'spark' },
@@ -221,7 +221,7 @@
             ] : null,
           ),
           h('div', { className: 'spark-note' },
-            spark ? `分时 · 昨收 ${spark.base.toFixed(2)} · ${spark.n} 点`
+            spark ? `分时 · 昨收 ${spark.base.toFixed(3)} · ${spark.n} 点`
               : minute.failed ? '分时不可用（接口受限）' : '分时加载中…'),
         ),
         h('div', { className: 'grid' },

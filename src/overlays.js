@@ -17,7 +17,9 @@
         const c = String(code).trim().padStart(6, '0');
         const s = byCode.get(c);
         if (!s) { setMsg('代码不在快照覆盖范围'); return; }
-        const v = Number(value);
+        const raw = String(value).trim();
+        if (!/^-?\d+(?:\.\d{1,3})?$/.test(raw)) { setMsg('阈值要填数字，最多 3 位小数'); return; }
+        const v = Math.round(Number(raw) * 1000) / 1000;
         if (!Number.isFinite(v)) { setMsg('阈值要填数字'); return; }
         if (kind === 'price' && v <= 0) { setMsg('价格阈值要大于 0'); return; }
         if (kind === 'pct' && v === 0) { setMsg('涨跌幅阈值不能为 0'); return; }
@@ -58,7 +60,8 @@
               h('option', { value: '<=' }, '≤'),
             ),
             h('input', {
-              className: 'input mono', type: 'number', step: '0.01', value, placeholder: '阈值', required: true,
+              className: 'input mono', type: 'text', inputMode: 'decimal', value,
+              placeholder: '阈值（最多 3 位小数）', required: true,
               onChange: (e) => { setValue(e.target.value); setMsg(''); },
             }),
             h('button', { className: 'btn primary full' }, '添加预警'),
@@ -193,7 +196,7 @@
           ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + cw, yy); ctx.stroke();
           ctx.fillStyle = '#5b6574';
-          ctx.fillText(v.toFixed(2), padL + cw + 6, yy);
+          ctx.fillText(v.toFixed(3), padL + cw + 6, yy);
         }
         ctx.strokeStyle = '#1b212b';
         ctx.beginPath(); ctx.moveTo(padL, volTop + volH); ctx.lineTo(padL + cw, volTop + volH); ctx.stroke();
@@ -260,7 +263,7 @@
           ctx.setLineDash([]);
           ctx.fillStyle = '#ffd400';
           ctx.textAlign = 'left';
-          ctx.fillText('成本 ' + cost.toFixed(2), padL + 4, yy - 8);
+          ctx.fillText('成本 ' + cost.toFixed(3), padL + 4, yy - 8);
         }
 
         if (hover != null && vis[clamp(hover, 0, vis.length - 1)]) {
@@ -278,7 +281,7 @@
           ctx.fillRect(padL + cw + 2, tagY, 62, 18);
           ctx.fillStyle = '#e6eaf0';
           ctx.textAlign = 'left';
-          ctx.fillText(b.c.toFixed(2), padL + cw + 6, tagY + 9);
+          ctx.fillText(b.c.toFixed(3), padL + cw + 6, tagY + 9);
         }
       }, [size, bars, count, end, hover, cost, period, k.loading]);
 
