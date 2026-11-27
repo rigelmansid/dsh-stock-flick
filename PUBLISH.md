@@ -62,6 +62,11 @@ npm publish --access public
 npm view dsh-stock-flick version dist.tarball
 ```
 
+> **首次发布的 staged 占位**：全新包第一次 publish 后，registry 会先出现 `0.0.0-stage` 占位（README 为 “Temporary Holding Version”，约 337 字节），真实的 `0.1.0` 要等 npm 处理/审核完才出现。这不是失败，**不要重复发布**。等 1–5 分钟后用
+> `npm view dsh-stock-flick@0.1.0 version --prefer-online` 确认；`0.1.0` 出现前 `pnpm add` 会报 `ETARGET`。
+>
+> 账号开了 2FA 时，`npm publish` 需要 OTP；Claude Code 的 `!` 是非交互式执行，无法弹输入框。要在真实终端运行并输入验证码，或加 `--otp=<6位码>`。
+
 发布后在全新的 lab profile 里做一次“从 npm 安装”验证，而不是本地 link：
 
 ```bash
