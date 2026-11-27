@@ -91,10 +91,24 @@
         for (const b of bars) if (!dayList.includes(b.day)) dayList.push(b.day);
         const dayIdx = new Map(dayList.map((d, i) => [d, i]));
         const xVals = bars.map((b) => (dayIdx.get(b.day) || 0) * 240 + sessionMinute(b.time));
-        const minX = dayList.length === 1 ? 0 : Math.min(...xVals);
-        const maxX = Math.max(...xVals, (dayList.length - 1) * 240 + 240);
+        const oneDay = dayList.length === 1;
+        /* 1 日分时按「已走完的时段」缩放：开盘半小时也不会把线挤在最左边；
+           3/5 日仍按完整交易日铺开。 */
+        const dataMax = xVals.length ? Math.max(...xVals) : 0;
+        const minX = 0;
+        const maxX = oneDay
+          ? Math.max(30, Math.min(240, dataMax))
+          : Math.max(...xVals, (dayList.length - 1) * 240 + 240);
         const spanX = Math.max(1, maxX - minX);
         const X = (v) => padL + ((v - minX) / spanX) * cw;
+        const minuteLabel = (v) => {
+          if (v >= 240) return '15:00';
+          if (v === 120) return maxX > 120 ? '11:30/13:00' : '11:30';
+          const total = v <= 120 ? 570 + v : 780 + (v - 120);
+          const hh = Math.floor(total / 60);
+          const mm = Math.round(total % 60);
+          return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        };
 
         const prices = bars.map((b) => b.price);
         const avgs = bars.map((b) => b.avg || b.price);
@@ -127,18 +141,17 @@
         }
 
         ctx.textAlign = 'center';
-        if (dayList.length === 1) {
-          const ticks = [[0, '09:30'], [60, '10:30'], [120, '11:30/13:00'], [180, '14:00'], [240, '15:00']];
-          for (const [v, label] of ticks) {
+        if (oneDay) {
+          const step = maxX <= 30 ? 10 : maxX <= 60 ? 15 : maxX <= 120 ? 30 : 60;
+          for (let v = 0; v <= maxX + 1e-9; v += step) {
             const xx = X(v);
-            if (xx < padL - 1 || xx > padL + cw + 1) continue;
             ctx.strokeStyle = '#1b212b';
             ctx.beginPath();
             ctx.moveTo(xx, padT);
             ctx.lineTo(xx, volTop + volH);
             ctx.stroke();
             ctx.fillStyle = '#5b6574';
-            ctx.fillText(label, clamp(xx, padL + 24, padL + cw - 24), H - 6);
+            ctx.fillText(minuteLabel(v), clamp(xx, padL + 24, padL + cw - 24), H - 6);
           }
         } else {
           dayList.forEach((d, i) => {
@@ -157,7 +170,7 @@
         }
 
         const vmax = Math.max(1, ...bars.map((b) => b.v || 0));
-        const bw = Math.max(1, (cw / Math.max(1, bars.length)) * 0.7);
+        const bw = Math.max(1, Math.min(18, (cw / Math.max(1, bars.length)) * 0.7));
         bars.forEach((b, i) => {
           const up = i > 0 ? b.price >= bars[i - 1].price : true;
           ctx.globalAlpha = 0.5;

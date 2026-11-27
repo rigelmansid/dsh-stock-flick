@@ -7,7 +7,7 @@ A DSH plugin that opens from the sidebar: **industry heatmap + watchlist + portf
 ## What it does
 
 - **Heatmap** — 31 Shenwan level-1 sectors → 131 level-2 industries → 5,581 stocks in two nested treemap layers. Area by float cap / total cap / turnover, Finviz-style red-up/green-down coloring, gold outline and gold seams on hover, a cursor-following detail card with an intraday spark, and a 131-industry multi-select filter.
-- **Watchlist** — up to 20 codes; cards with price, change, volume, PE and a 30-day spark; detail view with 1/3/5-day intraday charts and daily/weekly/monthly candles (prices to 3 decimals), crosshair readouts, and rule-based trend analysis (MA5/10/20/60, RSI14, MACD, ATR14, 20-day annualized volatility, 20/60-day returns, volume ratio, support/resistance, score and signals — ported from `dsh-dingpan`, MIT). No AI, no advice.
+- **Watchlist** — up to 20 codes; cards with price, change, volume, PE and a 30-day spark; detail view with 1/3/5-day intraday charts (the 1-day axis scales to the elapsed session so early-morning data fills the width) and daily/weekly/monthly candles (prices to 3 decimals), crosshair readouts, and rule-based trend analysis (MA5/10/20/60, RSI14, MACD, ATR14, 20-day annualized volatility, 20/60-day returns, volume ratio, support/resistance, score and signals — ported from `dsh-dingpan`, MIT). No AI, no advice.
 - **Portfolio** — inline shares/cost editing, 3-decimal prices (e.g. 36.208) and free-form decimal entry, weighted-average cost, realized P&L, editable trade ledger with replay, and a daily portfolio P&L curve.
 - **Alerts** — price or percent thresholds, checked every 15 seconds while the plugin page is open, with a 30-minute cooldown.
 - **Data** — export/import JSON from the `⋯` menu.
