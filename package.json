@@ -1,6 +1,6 @@
 {
   "name": "dsh-stock-flick",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A-share market heatmap, watchlist and portfolio for DeepSeek Harness — 31 SW sectors, 131 industries, 5,581 stocks, intraday charts and rule-based trend analysis.",
   "meta": {
     "title": "stock flick · A股行业云图",
