@@ -4,13 +4,13 @@
 
 ## Handoff
 
-Updated: 2026-11-27 12:40
-- Task: 无，上一个工作单元：接入 agent-system（`/adopt`）
-- Stopped at: 已建 `sys/` 三个文件、`private-notes.md`、`temp/`，pre-commit 钩子已链接；项目概况已按 README 起草，待用户看
-- Decisions: —
-- Waiting on user: 确认项目概况（尤其“不做”一条）；是否提交这次接入的改动
-- Next: 1. 用户确认或修改项目概况 2. 用户说提交后再提交（`.gitignore`、`sys/`；`private-notes.md`、`temp/` 不入库）
-- Don't repeat: 不要再问敏感词，用户已决定不需要（不建 `privacy-patterns`）；不动 README 和 PUBLISH.md
+Updated: 2026-12-01 14:57
+- Task: 无，上一个工作单元：`记一笔`名称搜索 + 云图点击详情浮卡（D-1、D-2、D-3），已发布 0.2.0
+- Stopped at: npm `dsh-stock-flick@0.2.0` 已上线，线上包与仓库逐文件一致；GitHub `main` 在 `e2e2707`，标签 `v0.2.0` 已推送；`sys/` 里坑 3–5、Handoff、待办的改动已提交，还没推送
+- Decisions: D-1、D-2、D-3（本次新增坑 1–5）
+- Waiting on user: 1. 是否推送 `sys/` 的那个提交（用户在自己的终端执行，agent 的 shell 推不了，坑 5） 2. README 和截图要不要补写新功能 3. 项目概况（尤其“不做”一条）一直没有明确确认，但已随仓库推送
+- Next: 1. 用户在 DSH 里把 `desktop` 档案更新到 0.2.0 后，点一遍验证：云图点方块出浮卡、`记一笔`搜名称；`PUBLISH.md` 的发布后验证（lab-npm）还没做 2. README 和截图的事等用户决定
+- Don't repeat: 不要重发 0.2.0（已上线；publish 返回 202 后要等约 3 分钟，坑 4）；给用户的命令不带行尾注释（坑 3）；`temp/harness` 预览和验证脚本已按用户要求删除，再验证要重建，要点见坑 1；不动 `PUBLISH.md`，README 等用户决定；`sys/` 已随仓库公开，写入不要含真实路径、账号（RULE.md §6）
 
 ## 项目概况
 
@@ -29,9 +29,13 @@ Updated: 2026-11-27 12:40
 `client.js` 由 `src/*.js` 和 `lib/app.css` 构建而来，不手改。构建与检查命令见 README 的“开发”一节。
 
 **发布**：路径是 npm 包 → GitHub 仓库 → awesome-dsh-plugin PR，清单见 [PUBLISH.md](../PUBLISH.md)。
-已知限制见 [README.md](../README.md) 的“已知限制”一节。
+已知限制见 [README.md](../README.md) 的“已知限制”一节。DSH 里 `lab` 档案 link 到本目录，
+`desktop` 档案装的是 npm 上的版本（发布后要在 DSH 里更新）。
 
 ## 待办
 
-- [ ] ……
+- [ ] 把 `desktop` 档案的插件更新到 0.2.0，并在 DSH 里实际点一遍；`PUBLISH.md` 的发布后验证（lab-npm）也还没做
+- [ ] 解决 坑 5：让 agent 的 shell 也能推送 GitHub（代理或 SSH 密钥）；用户没要求，暂由用户在自己的终端推送
 - [ ] 重点：……（还没决定做不做、又不想忘的事；`/pickup` 每次全部列出）
+- [ ] 重点：README 和截图补写新功能（`记一笔` 名称搜索、云图点击浮卡）；README 随包发布，npm 页面要升版本才更新
+- [ ] 重点：名称搜索要不要也用到自选的添加框和预警的代码框，要不要支持拼音首字母（见 D-3）

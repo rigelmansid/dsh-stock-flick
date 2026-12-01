@@ -26,3 +26,24 @@
 - 原因：浮层消失后鼠标没动，浏览器在布局变化后补发一次 `mouseenter`，被当成真的悬停。
 - 修法：关闭时在 `MapView` 记下鼠标位置（`quiet`），鼠标移动不到 6px 前，方块和行业标题的 `mouseenter` 都不响应；移动超过后恢复，并立即为鼠标下的方块设置悬停。
 - 启示：以后凡是「盖住云图、再关掉」的浮层，都要处理这次补发的 `mouseenter`。
+
+### 坑 3 给用户的命令块带行尾注释，粘到 zsh 终端后命令报错（2026-12-01，已解决 2026-12-01）
+
+- 现象：用户把发布命令整块粘进终端，`npm publish --access public # 开了 2FA 会要验证码` 报 `EUSAGE`，`git push --follow-tags # 需要能连上 GitHub` 报 `src refspec ... does not match any`；两条命令都没有真正执行，远端和 npm 都没有变化。
+- 原因：macOS 的 zsh 交互模式默认不把 `#` 当注释（没开 `interactive_comments`），注释里的字被当成参数传给了 npm 和 git。
+- 修法：给用户复制的命令块不写行尾注释，说明写在命令块外面；发布分步给，上一步成功再给下一步。
+- 启示：交给用户执行的命令必须能原样粘贴运行；`PUBLISH.md` 里命令块的注释行也不要照搬。
+
+### 坑 4 npm publish 返回 202 后，新版本要几分钟才出现（2026-12-01，已解决 2026-12-01）
+
+- 现象：用户说发好了，`npm view dsh-stock-flick@0.2.0` 却是 404，`latest` 还停在 0.1.0。
+- 原因：registry 对 publish 返回 `202 Accepted`，异步处理。0.2.0 从发布请求（约 14:40:50）到 registry 记录的发布时间（14:43:47）隔了约 3 分钟。`PUBLISH.md` 只写了首次发布有这个延迟，更新版本也一样。
+- 修法：先看 npm 日志确认请求被接受（`~/.npm/_logs` 里 argv 含 `publish` 的那份，看 `http fetch PUT` 的状态码），再每隔十几秒用 `npm view <包>@<版本> version --prefer-online` 轮询，不要重复发布。
+- 启示：发布前用 `npm publish --dry-run` 记下 `shasum`，发布后对比 `dist.shasum`，再把线上的包下载下来和仓库逐文件比对。
+
+### 坑 5 agent 的 shell 连不上 github.com，git 推送要让用户在自己的终端做（2026-12-01，未解决）
+
+- 现象：agent 的 shell 里 `gh api`、`gh auth status` 正常，但 `git ls-remote` 和 `curl https://github.com/` 超时（IPv4、IPv6 都一样）；用户随后在自己的终端里执行 `git push --follow-tags`，一次成功。
+- 原因：没有查明。`github.com` 的 443 端口建不起 TCP 连接；22 端口和 `ssh.github.com:443` 能连，但没有 GitHub 认可的 SSH 密钥（`Permission denied (publickey)`）；agent 的 shell 里没有代理环境变量，也没有 git 代理配置。
+- 修法：绕过：让用户在自己的终端执行 `git push --follow-tags`（命令不带注释，见坑 3）；agent 用 `gh api`（如 `commits/main`、`git/ref/tags/<标签>`）只读核对远端。根治要给 agent 的 shell 配代理，或由用户自己决定是否添加 SSH 密钥。
+- 启示：推送前先 `curl -m 10 -I https://github.com`，不通就别反复重试 `git`；`gh` 能用不代表 `git` 能推。
