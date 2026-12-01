@@ -226,6 +226,8 @@
             onKline: setKlineCode,
             onOpenAlerts: openAlerts,
             locate,
+            active: tab === 'map',
+            overlayOpen: Boolean(klineCode) || alertsOpen,
           }),
         ),
         tab === 'watch' ? h(WatchView, {

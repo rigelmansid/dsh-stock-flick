@@ -53,7 +53,8 @@
       );
     }
 
-    function WatchDetail({ stock, code, snap, db, updateDb, pushToast, onLocate, onKline, onOpenAlerts }) {
+    /* actions：调用方想换掉头部那排操作按钮时传入（云图浮卡里不需要「在云图定位」）；不传就是自选页的默认三个 */
+    function WatchDetail({ stock, code, snap, db, updateDb, pushToast, onLocate, onKline, onOpenAlerts, actions }) {
       const symbol = stock?.symbol;
       const daily = useKline(symbol, 'day', 320);
       const analysis = useMemo(
@@ -151,9 +152,11 @@
             ),
             h('div', { className: 'wd-asof' }, `最新交易日 ${analysis?.lastDate || '—'} · 行情时间 ${fmtQuoteTs(stock.ts)}`),
             h('div', { style: { display: 'flex', gap: 8, marginTop: 6 } },
-              h('button', { type: 'button', className: 'wd-locate', onClick: () => onLocate(stock.code) }, '在云图定位'),
-              h('button', { type: 'button', className: 'wd-locate', onClick: () => onOpenAlerts(stock.code) }, '加预警'),
-              h('button', { type: 'button', className: 'wd-locate', onClick: () => onKline(stock.code) }, 'K 线弹窗'),
+              actions || [
+                h('button', { key: 'loc', type: 'button', className: 'wd-locate', onClick: () => onLocate(stock.code) }, '在云图定位'),
+                h('button', { key: 'alert', type: 'button', className: 'wd-locate', onClick: () => onOpenAlerts(stock.code) }, '加预警'),
+                h('button', { key: 'k', type: 'button', className: 'wd-locate', onClick: () => onKline(stock.code) }, 'K 线弹窗'),
+              ],
             ),
           ),
           h('div', { className: 'wd-side-stats' },

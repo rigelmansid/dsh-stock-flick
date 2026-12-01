@@ -115,6 +115,93 @@
       try { window.open(`https://quote.eastmoney.com/${path}${code}.html`, '_blank', 'noopener'); } catch { /* noop */ }
     }
 
+    /* 加入 / 移出自选（悬停小卡和点击浮卡共用） */
+    function toggleWatchStock(code, name, { db, updateDb, pushToast }) {
+      if (db.watch.includes(code)) {
+        updateDb((d) => ({ ...d, watch: d.watch.filter((c) => c !== code) }));
+        pushToast('已移出自选', name);
+      } else if (db.watch.length >= MAX_WATCH) {
+        pushToast('自选已满', `最多 ${MAX_WATCH} 只`);
+      } else {
+        updateDb((d) => ({ ...d, watch: [...d.watch, code] }));
+        pushToast('已加入自选', name);
+      }
+    }
+
+    /* 点击个股弹出的详情浮卡：内容复用自选页的 WatchDetail（报价、分时/K 线、量化研判），
+       右上角 ✕、点空白处或按 Esc 关闭，关掉就回到云图。 */
+    function StockDetailCard({ code, stock, snap, db, updateDb, pushToast, onKline, onOpenAlerts, onClose, blocked }) {
+      const ref = useRef(null);
+
+      useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
+
+      // K 线弹窗 / 预警抽屉盖在浮卡上面时，Esc 先关它们，浮卡留着
+      useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape' && !blocked) onClose(); };
+        document.addEventListener('keydown', onKey);
+        return () => document.removeEventListener('keydown', onKey);
+      }, [blocked, onClose]);
+
+      const ind = stock ? snap.industries.find((i) => i.name === stock.sw2) : null;
+      const parent = stock ? snap.sectors.find((i) => i.name === stock.sw1) : null;
+      let rank = 0;
+      let peerCount = 0;
+      if (stock) {
+        rank = 1;
+        for (const x of snap.stocks) {
+          if (x.sw2 !== stock.sw2) continue;
+          peerCount++;
+          if ((x.nmc || 0) > (stock.nmc || 0)) rank++;
+        }
+      }
+      const inWatch = db.watch.includes(code);
+
+      const actions = stock ? [
+        h('button', {
+          key: 'watch', type: 'button', className: 'btn sm' + (inWatch ? ' on' : ''),
+          onClick: () => toggleWatchStock(code, stock.name, { db, updateDb, pushToast }),
+        }, inWatch ? '✓ 已在自选' : '+ 加入自选'),
+        h('button', { key: 'alert', type: 'button', className: 'btn sm', onClick: () => onOpenAlerts(code) }, '加预警'),
+        h('button', { key: 'k', type: 'button', className: 'btn sm', onClick: () => onKline(code) }, 'K 线弹窗'),
+        h('button', {
+          key: 'em', type: 'button', className: 'btn sm', title: '在新窗口打开东方财富行情页',
+          onClick: () => openQuote(code, stock.symbol),
+        }, '东方财富 ↗'),
+      ] : null;
+
+      return h('div', {
+        className: 'dlayer',
+        onMouseDown: (e) => { if (e.target === e.currentTarget) onClose(); },
+      },
+        h('section', {
+          className: 'dcard', ref, tabIndex: -1, role: 'dialog', 'aria-modal': 'true',
+          'aria-label': `${stock?.name || code} 详情`,
+        },
+          h('div', { className: 'dhead' },
+            h('div', { className: 'dcrumb' },
+              stock ? [
+                h('span', { key: 's1' }, stock.sw1),
+                h('span', { key: 'p1', className: 'mono ' + signCls(parent?.pct) }, fmtPct(parent?.pct)),
+                h('span', { key: 'a', className: 'sep' }, '›'),
+                h('b', { key: 's2' }, stock.sw2),
+                h('span', { key: 'p2', className: 'mono ' + signCls(ind?.pct) }, fmtPct(ind?.pct)),
+                peerCount ? h('span', { key: 'r', className: 'sep' }, '·') : null,
+                peerCount ? h('span', { key: 'rk' }, `行业内流通市值第 ${rank} / ${peerCount}`) : null,
+              ] : '云图个股详情',
+            ),
+            h('button', {
+              type: 'button', className: 'dclose', title: '关闭（Esc）', 'aria-label': '关闭详情', onClick: onClose,
+            }, '✕'),
+          ),
+          h('div', { className: 'dbody' },
+            h(WatchDetail, {
+              key: code, stock, code, snap, db, updateDb, pushToast, onKline, onOpenAlerts, actions,
+            }),
+          ),
+        ),
+      );
+    }
+
     function StockCard(props) {
       const { code, snap, db, updateDb, pushToast, onKline, onOpenAlerts, onPeer, onCardEnter, onCardLeave } = props;
       const ref = useRef(null);
@@ -244,17 +331,7 @@
         h('div', { className: 'actions' },
           h('button', {
             className: 'btn sm',
-            onClick: () => {
-              if (inWatch) {
-                updateDb((d) => ({ ...d, watch: d.watch.filter((c) => c !== code) }));
-                pushToast('已移出自选', s.name);
-              } else if (db.watch.length >= MAX_WATCH) {
-                pushToast('自选已满', `最多 ${MAX_WATCH} 只`);
-              } else {
-                updateDb((d) => ({ ...d, watch: [...d.watch, code] }));
-                pushToast('已加入自选', s.name);
-              }
-            },
+            onClick: () => toggleWatchStock(code, s.name, { db, updateDb, pushToast }),
           }, inWatch ? '✓ 已在自选' : '+ 自选'),
           h('button', { className: 'btn sm', onClick: () => onOpenAlerts(code) }, '预警'),
           h('button', { className: 'btn sm', onClick: () => onKline(code) }, 'K 线'),
@@ -304,9 +381,10 @@
     }
 
     function MapView(props) {
-      const { snap, db, updateDb, inds, setInds, metric, pushToast, onKline, onOpenAlerts, locate } = props;
+      const { snap, db, updateDb, inds, setInds, metric, pushToast, onKline, onOpenAlerts, locate, active = true, overlayOpen = false } = props;
       const [mapRef, size] = useElementSize();
       const [hover, setHover] = useState(null);
+      const [detail, setDetail] = useState(null); // 点击个股后打开详情浮卡的股票代码
       const [hint, setHint] = useState('');
       const hideTimer = useRef(null);
 
@@ -322,12 +400,33 @@
         hideTimer.current = setTimeout(() => setHover(null), 200);
       };
 
-      const onEnter = useCallback((t) => { clearHide(); setHover({ kind: 'stock', code: t.code }); }, []);
+      const detailStock = detail && snap ? snap.stocks.find((s) => s.code === detail) : null;
+
+      // 关闭浮卡后，鼠标停在原地时浏览器会补发一次 mouseenter，会让正下方不相干的股票弹出小卡；
+      // 所以关闭时记下鼠标位置，直到鼠标真的移动（≥6px）之前不响应悬停。
+      const lastMouse = useRef({ x: -100, y: -100 });
+      const quiet = useRef(null);
+
+      const onEnter = useCallback((t) => {
+        if (quiet.current) return;
+        clearHide();
+        setHover({ kind: 'stock', code: t.code });
+      }, []);
       const onLeave = useCallback(() => { scheduleHide(); }, []);
-      const onOpen = useCallback((t) => {
-        const s = snap?.stocks.find((x) => x.code === t.code);
-        if (s) openQuote(s.code, s.symbol);
-      }, [snap]);
+      // 点击个股：收起跟随鼠标的小卡，打开详情浮卡（原来的「跳东方财富」挪进了浮卡的按钮里）
+      const onOpen = useCallback((t) => { quiet.current = null; clearHide(); setHover(null); setDetail(t.code); }, []);
+      const closeDetail = useCallback(() => { quiet.current = { ...lastMouse.current }; setDetail(null); }, []);
+      const onMapMove = (e) => {
+        lastMouse.current = { x: e.clientX, y: e.clientY };
+        const q0 = quiet.current;
+        if (!q0 || Math.hypot(e.clientX - q0.x, e.clientY - q0.y) < 6) return;
+        quiet.current = null;
+        const code = e.target.closest ? e.target.closest('.tile')?.dataset.code : null;
+        if (code) { clearHide(); setHover({ kind: 'stock', code }); }
+      };
+
+      // 切到别的页签就关掉浮卡，回来时看到的是干净的云图
+      useEffect(() => { if (!active) setDetail(null); }, [active]);
 
       const lastLocate = useRef(null);
       useEffect(() => {
@@ -370,7 +469,7 @@
             h('span', null, '+5%'),
           ),
         ),
-        h('div', { id: 'map', ref: mapRef, onMouseLeave: scheduleHide },
+        h('div', { id: 'map', ref: mapRef, onMouseLeave: scheduleHide, onMouseMove: onMapMove },
           layout.sectors.map((sec) => {
             const secCls = 'sector' + (hoveredSw1 === sec.name && hover?.kind === 'sw1' ? ' ih' : '') + (hoveredSw1 === sec.name && (hover?.kind === 'stock' || hover?.kind === 'sw2') ? ' hdr-sh' : '');
             return h('section', {
@@ -379,7 +478,7 @@
             },
               h('div', {
                 className: 'sec-head', style: { height: sec.headH },
-                onMouseEnter: () => { clearHide(); setHover({ kind: 'sw1', name: sec.name }); },
+                onMouseEnter: () => { if (quiet.current) return; clearHide(); setHover({ kind: 'sw1', name: sec.name }); },
               },
                 h('span', { className: 'nm' }, sec.name),
                 h('span', { className: 'pct ' + signCls(sec.pct) }, fmtPct(sec.pct)),
@@ -393,14 +492,14 @@
                   },
                     ind.showHead ? h('div', {
                       className: 'ind-head' + (ind.w < 72 ? ' narrow' : ''), style: { height: ind.subH },
-                      onMouseEnter: () => { clearHide(); setHover({ kind: 'sw2', name: ind.name }); },
+                      onMouseEnter: () => { if (quiet.current) return; clearHide(); setHover({ kind: 'sw2', name: ind.name }); },
                     },
                       h('span', { className: 'nm' }, ind.name),
                       h('span', { className: 'pct ' + signCls(ind.pct) }, fmtPct(ind.pct)),
                     ) : null,
                     h('div', { className: 'ind-body', style: { top: ind.subH } },
                       ind.tiles.map((t) => h(Tile, {
-                        key: t.code, t, hot: hover?.kind === 'stock' && hover.code === t.code,
+                        key: t.code, t, hot: (hover?.kind === 'stock' && hover.code === t.code) || detail === t.code,
                         onEnter, onLeave, onOpen,
                       })),
                     ),
@@ -411,8 +510,12 @@
           }),
           hint ? h('div', { id: 'mapHint' }, hint) : null,
           layout.count ? null : h('div', { id: 'mapHint' }, !snap ? '加载快照…' : '没有可展示的股票'),
+          detail && snap ? h(StockDetailCard, {
+            key: detail, code: detail, stock: detailStock, snap, db, updateDb, pushToast, onKline, onOpenAlerts,
+            onClose: closeDetail, blocked: overlayOpen,
+          }) : null,
         ),
-        hoveredStock ? h(StockCard, {
+        hoveredStock && !detail ? h(StockCard, {
           key: hoveredStock.code,
           code: hoveredStock.code,
           snap, db, updateDb, pushToast, onKline, onOpenAlerts,

@@ -98,25 +98,156 @@
       return next;
     }
 
+    /* 按名称或代码找股票：纯数字按代码前缀，其余按名称子串（不分大小写、忽略空格）。
+       排序：完全匹配 > 前缀 > 包含，同级别按流通市值从大到小。 */
+    function searchStocks(stocks, query, limit = 8) {
+      const q = String(query || '').replace(/\s+/g, '').toLowerCase();
+      if (!q || !stocks || !stocks.length) return { list: [], total: 0 };
+      const byDigits = /^\d+$/.test(q);
+      const hits = [];
+      for (const s of stocks) {
+        let rank = -1;
+        if (byDigits) {
+          if (s.code === q) rank = 0;
+          else if (s.code.startsWith(q)) rank = 1;
+        } else {
+          const name = String(s.name || '').replace(/\s+/g, '').toLowerCase();
+          if (name === q) rank = 0;
+          else if (name.startsWith(q)) rank = 1;
+          else if (name.includes(q)) rank = 2;
+        }
+        if (rank >= 0) hits.push({ s, rank });
+      }
+      hits.sort((a, b) => a.rank - b.rank || (b.s.nmc || 0) - (a.s.nmc || 0) || a.s.code.localeCompare(b.s.code));
+      return { list: hits.slice(0, limit).map((x) => x.s), total: hits.length };
+    }
+
+    /* 把命中的那段文字标黄，让人一眼看出为什么这只股票出现在列表里 */
+    function markMatch(text, query) {
+      const src = String(text || '');
+      const needle = String(query || '').replace(/\s+/g, '').toLowerCase();
+      if (!needle) return src;
+      const i = src.toLowerCase().indexOf(needle);
+      if (i < 0) return src;
+      return [src.slice(0, i), h('mark', { key: 'm' }, src.slice(i, i + needle.length)), src.slice(i + needle.length)];
+    }
+
+    /* 股票输入框：可输入名称（部分即可）或代码，下拉里点选或 ↑↓ + 回车选择 */
+    function StockPicker({ stocks, query, selected, held, onQuery, onPick, placeholder, autoFocus, inputId }) {
+      const [open, setOpen] = useState(false);
+      const [active, setActive] = useState(0);
+      const [composing, setComposing] = useState(false); // 中文输入法拼音还没上屏时不搜索、不拦回车
+      const idBase = useRef('sp' + Math.random().toString(36).slice(2, 7)).current;
+
+      const { list, total } = useMemo(
+        () => (selected ? { list: [], total: 0 } : searchStocks(stocks, query, 8)),
+        [stocks, query, selected],
+      );
+      const show = open && !composing && !selected && query.trim() !== '';
+      const act = Math.min(active, Math.max(0, list.length - 1));
+      const byDigits = /^\d+$/.test(query.trim());
+
+      const pick = (st) => {
+        setOpen(false);
+        onPick(st);
+      };
+
+      const onKeyDown = (e) => {
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!show) { setOpen(true); return; }
+          if (!list.length) return;
+          setActive((act + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length);
+        } else if (e.key === 'Enter') {
+          if (show && list[act]) { e.preventDefault(); pick(list[act]); }
+        } else if (e.key === 'Escape') {
+          if (show) { e.preventDefault(); e.stopPropagation(); setOpen(false); }
+        }
+      };
+
+      return h('div', { className: 'combo' },
+        h('input', {
+          id: inputId || idBase + '-in', className: 'input mono', value: query, placeholder, autoComplete: 'off', spellCheck: false,
+          required: true, autoFocus,
+          role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': show, 'aria-controls': idBase + '-list',
+          'aria-activedescendant': show && list.length ? `${idBase}-${act}` : undefined,
+          onChange: (e) => { setOpen(true); setActive(0); onQuery(e.target.value); },
+          onFocus: (e) => e.target.select(),
+          onBlur: () => setOpen(false),
+          onKeyDown,
+          onCompositionStart: () => setComposing(true),
+          onCompositionEnd: () => setComposing(false),
+        }),
+        show ? h('ul', { id: idBase + '-list', className: 'combo-list', role: 'listbox' },
+          list.map((st, i) => h('li', {
+            key: st.code, id: `${idBase}-${i}`, role: 'option', 'aria-selected': i === act,
+            className: 'combo-item' + (i === act ? ' on' : ''),
+            // mousedown 而不是 click：这样输入框不会先失焦、列表不会在点击前消失
+            onMouseDown: (e) => { e.preventDefault(); pick(st); },
+            onMouseEnter: () => setActive(i),
+          },
+            h('span', { className: 'ci-name' }, byDigits ? st.name : markMatch(st.name, query)),
+            h('span', { className: 'ci-code' }, byDigits ? markMatch(st.code, query) : st.code),
+            held.has(st.code) ? h('span', { className: 'ci-tag' }, '持仓') : null,
+            h('span', { className: 'ci-ind' }, st.sw2 || ''),
+            h('span', { className: 'ci-pct ' + signCls(st.pct) }, fmtPct(st.pct)),
+          )),
+          list.length ? null : h('li', { className: 'combo-empty', role: 'presentation' },
+            stocks && stocks.length ? '没有匹配的 A 股，换个字或代码试试' : '行情快照还没加载完成'),
+          total > list.length ? h('li', { className: 'combo-more', role: 'presentation' },
+            `共 ${total} 只匹配，只显示前 ${list.length} 只，再多输入几个字可缩小范围`) : null,
+        ) : null,
+      );
+    }
+
     function TradeModal({ seed, mode, snap, db, updateDb, pushToast, onClose }) {
       const byCode = useMemo(() => new Map((snap?.stocks || []).map((s) => [s.code, s])), [snap]);
+      const seedStock = seed?.code ? byCode.get(seed.code) : null;
+      // code 是已确定的 6 位代码（没选定时为空）；query 是输入框里的文字
       const [code, setCode] = useState(seed?.code || '');
+      const [query, setQuery] = useState(seedStock ? `${seedStock.name} ${seedStock.code}` : (seed?.code || ''));
       const [side, setSide] = useState(seed?.side || 'buy');
       const [price, setPrice] = useState(seed?.price != null ? Number(seed.price).toFixed(3) : '');
       const [shares, setShares] = useState(seed?.shares != null ? String(Math.round(seed.shares)) : '');
       const [msg, setMsg] = useState('');
+      const sharesRef = useRef(null);
 
       const s = byCode.get(code);
       const holding = db.holdings.find((hobj) => hobj.code === code);
+      const held = useMemo(() => new Set(db.holdings.map((hobj) => hobj.code)), [db.holdings]);
 
       const hint = s
         ? `${s.name} · 现价 ${fmtPrice(s.price)}（${fmtPct(s.pct)}）` +
           (holding ? ` · 当前持仓 ${Math.round(holding.shares)} 股，成本 ${holding.cost.toFixed(3)}` : ' · 当前无持仓')
-        : '输入 6 位 A 股代码；买入可建仓，卖出需要有持仓。';
+        : '输入股票名称（部分即可）或 6 位代码，在下拉里选一只；买入可建仓，卖出需要有持仓。';
+
+      const fillPrice = (st) => {
+        if (mode !== 'edit' && st?.price != null) setPrice(Number(st.price).toFixed(3));
+      };
+      const onQuery = (text) => {
+        setQuery(text);
+        setMsg('');
+        const t = text.trim();
+        if (/^\d{6}$/.test(t) && byCode.has(t)) {
+          setCode(t);
+          fillPrice(byCode.get(t));
+        } else {
+          setCode('');
+        }
+      };
+      const onPick = (st) => {
+        setCode(st.code);
+        setQuery(`${st.name} ${st.code}`);
+        setMsg('');
+        fillPrice(st);
+        setTimeout(() => sharesRef.current?.focus(), 0); // 选完直接去填股数
+      };
 
       const submit = (e) => {
         e.preventDefault();
-        const c = String(code).trim().padStart(6, '0');
+        if (!code) { setMsg('请先在下拉里选一只股票（输入名称或 6 位代码）'); return; }
+        const c = code;
         const stock = byCode.get(c);
         if (!stock) { setMsg('代码不在快照覆盖范围'); return; }
         const priceText = String(price).trim();
@@ -192,18 +323,12 @@
             h('button', { className: 'iconbtn', title: '关闭', onClick: onClose }, '✕'),
           ),
           h('form', { onSubmit: submit },
-            h('label', null, '代码',
-              h('input', {
-                className: 'input mono', value: code, placeholder: '6 位代码', autoComplete: 'off', required: true,
-                onChange: (e) => {
-                  const next = e.target.value.replace(/\D/g, '').slice(0, 6);
-                  setCode(next);
-                  setMsg('');
-                  if (mode !== 'edit' && next.length === 6) {
-                    const st = byCode.get(next);
-                    if (st?.price != null) setPrice(Number(st.price).toFixed(3));
-                  }
-                },
+            h('div', { className: 'frow' },
+              h('label', { className: 'flab', htmlFor: 'tsearch' }, '股票'),
+              h(StockPicker, {
+                inputId: 'tsearch', stocks: snap?.stocks, query, selected: s, held,
+                onQuery, onPick,
+                placeholder: '名称或代码，如 茅台 / 600519',
                 autoFocus: !seed?.code,
               }),
             ),
@@ -222,6 +347,7 @@
             ),
             h('label', null, '股数',
               h('input', {
+                ref: sharesRef,
                 className: 'input mono', type: 'text', inputMode: 'numeric', value: shares,
                 placeholder: '如 100 / 200 / 400', required: true,
                 onChange: (e) => { setShares(e.target.value); setMsg(''); },

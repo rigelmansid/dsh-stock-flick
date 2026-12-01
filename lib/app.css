@@ -144,6 +144,33 @@
 .sf-app #card .prow .pp{font-family:var(--mono);font-size:10.5px;width:52px;text-align:right}
 .sf-app #card .actions{display:flex;gap:6px;padding:8px 12px;border-top:1px solid #232a35;background:#0f1319}
 .sf-app #card .actions .btn{flex:1;justify-content:center}
+
+/* 点击个股的详情浮卡：盖在云图上，内容复用自选详情 */
+.sf-app .dlayer{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:rgba(4,6,10,.62);backdrop-filter:blur(2px);animation:dfade .14s ease}
+.sf-app .dcard{position:relative;width:min(1040px,100%);max-height:100%;display:flex;flex-direction:column;
+  background:#0e1218;border:1px solid var(--line2);border-radius:12px;overflow:hidden;outline:0;
+  box-shadow:0 30px 90px rgba(0,0,0,.7);animation:dpop .16s ease}
+.sf-app .dhead{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:0 8px 0 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.sf-app .dcrumb{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;white-space:nowrap;
+  font-size:11px;color:var(--dim)}
+.sf-app .dcrumb b{font-weight:600;color:#cfd6e2}
+.sf-app .dcrumb .mono{font-size:10.5px}
+.sf-app .dcrumb .sep{color:var(--dim2)}
+.sf-app .dclose{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border-radius:6px;color:var(--dim);font-size:15px;line-height:1}
+.sf-app .dclose:hover{background:#242c38;color:#fff}
+.sf-app .dclose:focus-visible{outline:2px solid #3f5bd0;outline-offset:1px}
+.sf-app .dbody{flex:1;min-height:0;overflow:auto;padding:18px 22px 26px;scrollbar-width:thin;container-type:inline-size}
+.sf-app .dbody .wd-detail{overflow:visible;padding:0}
+.sf-app .btn.sm.on{border-color:var(--yellow);color:var(--yellow)}
+@container (max-width:760px){
+  .sf-app .dbody .wd-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sf-app .dbody .wd-grid2{grid-template-columns:1fr}
+}
+@keyframes dfade{from{opacity:0}to{opacity:1}}
+@keyframes dpop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
 /* ---------------- list views ---------------- */
 .sf-app .view-list{flex:1;min-height:0;overflow:auto;padding:18px 24px 48px;background:var(--bg)}
 .sf-app .panel{max-width:1280px;margin:0 auto}
@@ -382,11 +409,30 @@
 .sf-app .ktip .row{display:flex;justify-content:space-between;gap:14px;line-height:1.6}
 .sf-app .ktip .row span:first-child{color:var(--dim2)}
 .sf-app .tpanel{width:380px;background:#10151c;border:1px solid var(--line2);border-radius:10px;
-  box-shadow:0 30px 90px rgba(0,0,0,.7);overflow:hidden}
+  box-shadow:0 30px 90px rgba(0,0,0,.7)}
 .sf-app .tpanel .thead{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line)}
 .sf-app .tpanel form{padding:14px;display:flex;flex-direction:column;gap:10px}
-.sf-app .tpanel label{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--dim)}
+.sf-app .tpanel label,.sf-app .tpanel .frow{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--dim)}
 .sf-app .tpanel label .input{flex:1}
+
+/* 记一笔里的股票下拉（输入名称或代码） */
+.sf-app .combo{position:relative;flex:1;min-width:0}
+.sf-app .combo .input{width:100%}
+.sf-app .combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px;list-style:none;
+  background:#10151c;border:1px solid var(--line2);border-radius:8px;box-shadow:0 16px 50px rgba(0,0,0,.6)}
+.sf-app .combo-item{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:5px;cursor:pointer;
+  font-size:12px;color:var(--txt)}
+.sf-app .combo-item.on{background:#1b2431}
+.sf-app .combo-item .ci-name{flex:0 0 auto;font-weight:600;white-space:nowrap}
+.sf-app .combo-item mark{background:none;color:var(--yellow)}
+.sf-app .combo-item .ci-code{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.sf-app .combo-item .ci-tag{flex:0 0 auto;font-size:9px;line-height:14px;padding:0 4px;border:1px solid var(--line2);
+  border-radius:3px;color:var(--dim)}
+.sf-app .combo-item .ci-ind{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:10px;color:var(--dim2)}
+.sf-app .combo-item .ci-pct{flex:0 0 auto;min-width:50px;text-align:right;font-family:var(--mono);font-size:10.5px}
+.sf-app .combo-empty,.sf-app .combo-more{padding:7px 8px;font-size:10.5px;line-height:1.5;color:var(--dim2)}
+.sf-app .combo-more{border-top:1px solid var(--line);margin-top:2px}
 .sf-app .tpanel .tfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
 .sf-app .tpanel .hint{font-size:10.5px;color:var(--dim2);line-height:1.6}
 
