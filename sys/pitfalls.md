@@ -54,3 +54,10 @@
 - 原因：`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get` 直接 curl 也返回 501（腾讯 WAF 页面），不是 DSH 0.3.0-rc.2 兼容性导致；未复权的 `/appstock/app/kline/kline` 接口仍返回 200。
 - 修法：未解决。可考虑在 `fqkline` 失败时回退到未复权接口并提示，或换数据源；需要用户决定是否值得改。
 - 启示：复验行情数据前先直接 curl 上游接口，区分外部限制与插件回归；发布记录里如实写明 K 线未复验。
+
+### 坑 7 账号开启 2FA 时，agent 的非交互 npm publish 会报 EOTP（2026-12-15，已解决 2026-12-15）
+
+- 现象：`npm whoami` 通过后执行 `npm publish --access public` 返回 `EOTP`，发布没有发生。
+- 原因：npm 账号对写入操作要求一次性验证码，agent 的 shell 无法交互输入。
+- 修法：由用户在自己的终端执行 `npm publish --access public` 并输入验证码；本机 npm 日志显示 `PUT 202`，约 2–3 分钟后 registry 出现 0.2.1，shasum 与本地 `npm publish --dry-run` 一致。
+- 启示：发布前先确认账号是否要求 2FA；需要验证码的步骤留给用户在真实终端做，不要在聊天里传验证码或 token。
