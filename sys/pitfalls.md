@@ -47,3 +47,10 @@
 - 原因：没有查明。`github.com` 的 443 端口建不起 TCP 连接；22 端口和 `ssh.github.com:443` 能连，但没有 GitHub 认可的 SSH 密钥（`Permission denied (publickey)`）；agent 的 shell 里没有代理环境变量，也没有 git 代理配置。
 - 修法：绕过：让用户在自己的终端执行 `git push --follow-tags`（命令不带注释，见坑 3）；agent 用 `gh api`（如 `commits/main`、`git/ref/tags/<标签>`）只读核对远端。根治要给 agent 的 shell 配代理，或由用户自己决定是否添加 SSH 密钥。
 - 启示：推送前先 `curl -m 10 -I https://github.com`，不通就别反复重试 `git`；`gh` 能用不代表 `git` 能推。
+
+### 坑 6 复验时腾讯前复权 K 线接口返回 501（2026-12-15，未解决）
+
+- 现象：云图详情与自选详情的 K 线显示「K 线加载失败（接口受限）」，`GET /plugins/stock-flick/api/kline` 返回 `{"ok":false,"error":"http 501"}`；分时、快照和自动刷新正常。
+- 原因：`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get` 直接 curl 也返回 501（腾讯 WAF 页面），不是 DSH 0.3.0-rc.2 兼容性导致；未复权的 `/appstock/app/kline/kline` 接口仍返回 200。
+- 修法：未解决。可考虑在 `fqkline` 失败时回退到未复权接口并提示，或换数据源；需要用户决定是否值得改。
+- 启示：复验行情数据前先直接 curl 上游接口，区分外部限制与插件回归；发布记录里如实写明 K 线未复验。

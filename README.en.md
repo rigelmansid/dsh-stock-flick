@@ -14,7 +14,7 @@ A DSH plugin that opens from the sidebar: **industry heatmap + watchlist + portf
 
 ## Install
 
-Requires **DSH ≥ 0.2.2-rc.5**.
+Requires **DSH ≥ 0.3.0-rc.2**.
 
 ```bash
 dsh plugin --profile web add dsh-stock-flick
@@ -34,7 +34,7 @@ State lives in `~/.dsh/dsh-stock-flick/state.json`. No account or API key is nee
 
 ## Compatibility
 
-Verified on 2026-11-27 with macOS, DSH 0.2.2-rc.5 and a `lab` profile created from the `web` template (Chrome, 1440 and 1280 widths). Intraday rolling refresh was not re-verified during trading hours; Windows and other DSH versions are untested. Not investment advice.
+Verified on 2026-12-15 with macOS and DSH 0.3.0-rc.2 (plugin load, sidebar entry, 31/131/5581 heatmap, adding 600519 to the watchlist with its intraday chart, recording a portfolio trade, 15-second intraday refresh, state persistence, and the map detail card). The earlier 0.2.0 release was verified on 2026-11-27 with DSH 0.2.2-rc.5. K-line data was not re-verified on 2026-12-15 because Tencent's endpoint returned HTTP 501 (WAF); Windows is untested. Not investment advice.
 
 ## Development
 
