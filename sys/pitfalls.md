@@ -61,3 +61,10 @@
 - 原因：npm 账号对写入操作要求一次性验证码，agent 的 shell 无法交互输入。
 - 修法：由用户在自己的终端执行 `npm publish --access public` 并输入验证码；本机 npm 日志显示 `PUT 202`，约 2–3 分钟后 registry 出现 0.2.1，shasum 与本地 `npm publish --dry-run` 一致。
 - 启示：发布前先确认账号是否要求 2FA；需要验证码的步骤留给用户在真实终端做，不要在聊天里传验证码或 token。
+
+### 坑 8 npm token 失效，`npm login --auth-type=web` 的 2FA 安全密钥没走完（2026-12-25，未解决）
+
+- 现象：`npm whoami` 返回 E401，`npm publish --access public` 返回 E404（「not found or you do not have permission」）；`~/.npmrc` 里的旧 `_authToken`（40 位）不再有效。`npm login --auth-type=web` 第一次在浏览器里登录成功，但 CLI 保存 `~/.npmrc` 时被 workspace-write 沙箱拒绝（EPERM），token 没落盘；再次登录进了 npm 的 Security Key 2FA 页面，一直停在 `Verifying…`，用户最后选择取消 npm 发布。
+- 原因：旧 npm token 失效；npm 网页登录要把新 token 写进 `~/.npmrc`（在 workspace 外，需要 wider sandbox 或用户自己终端）；账号还需要安全密钥/OTP。
+- 修法：未解决。需要用户本人在本机终端完成 `npm login`（或用带 OTP 的终端），再看 `npm whoami`；agent 之后才能 `npm publish --access public`。不要再在聊天里传验证码/token，也不要反复发起 web login。
+- 备注：0.2.2 的本地 commit（61052c7）和 tag v0.2.2 已经推到 GitHub，但 npm 上仍是 0.2.1；在完成 npm 登录前不要宣称已发布，也不要重发 0.2.1。GitHub 推送本轮成功（坑 5 的阻塞这次没出现）。

@@ -4,15 +4,15 @@
 
 ## Handoff
 
-Updated: 2026-12-25 14:08
-- Task: 用户：蓝线出现了但有跳动、有两个蓝线位置，要求把线放到卡片（缝隙）正中 → D-11
-- Stopped at: 已做 D-11。原因是 D-10 同时保留了卡片 onDragOver（下半→本卡 after）和 document 几何判定（下半→下一张 before）两套表达：after 线贴本卡底、before 线贴下一张顶，8px gap 下相差 8px，state 在两者间来回切 → 跳动。① 删掉卡片上的 onDragEnter/onDragOver/onDrop 和 `.wl-list` 的 dragenter/dragover，`dropTargetAt(clientX,clientY)` 成为唯一落点来源：卡上半→该卡 before，卡下半→下一张 before，最后一张才 after；dragstart 初始 over 也用同一个函数。② CSS 把线和箭头往缝隙里挪 4px：before 线 top -7→-11、箭头 top -5→-9；after 线 bottom -7→-11、箭头 bottom -5→-9。Electron 隔离实例重启加载 D-11（rev ee3ce5b506e3）实测 gap=8px，marker lineCenter 与 `(above.bottom+target.top)/2` 完全相等 diff 0；源卡下半→下一张 before（不再 after），源卡/缝隙 hover、缝中 drop、Esc、持久化都通过，console 0 异常
-- Decisions: D-11（保留 D-9 行高修复、D-10 的 document 几何落点；交互仍 D-8 的 DSH 同款）
-- Install: D-11 构建后已再次 `set_plugin include:stock-flick` enabled=false → true（都是 changed:true、application:applied）。desktop profile link 当前目录，未发 npm/未升版本
-- Waiting on user: 在 DSH 左侧点回 stock flick（停用/启用时可能切走），提示里应仍有「拖动时的蓝色插入线就是落点」，再拖；蓝线应只有一条、在两张卡的缝正中。若仍是旧的，完全退出并重开 DSH
-- Next: 如要发布，改 `package.json` 版本 → `npm publish`（坑 4 延迟、坑 7 2FA）；README 兼容性段还没补 2026-12-25 的验证；截图没换；README 的周/月条目和拖动排序已改
-- Don't repeat: 不要重发 0.2.1；不要动 `PUBLISH.md`；给用户的命令不带行尾注释（坑 3）；不再使用 P020_Stocks/dsh-stock-flick 旧路径；周/月基准不能拿 5/20 日滚动涨幅当自然周/月（D-5）；改 link 插件 client.js 后不能只说「刷新页面」——DSH Electron 的 Host 不会因 reload 重新扫 bundle，要停用→启用插件或重启 DSH；不要再同时保留卡片级和 document 级两套落点判定
-- 备注：真实 `~/.dsh/dsh-stock-flick/state.json` 未被测试改动（测试都隔离 HOME）；用户 13:48 后尚未再改真实顺序：688825,600584,688981,002156,688012,688126,688820,601138,000977,002475,603259（updatedAt 05:48:27Z）
+Updated: 2026-12-25 14:22
+- Task: 用户说「提交本地，推送，发npm」；目标是把 D-5 / D-8~D-11 的改动作为 0.2.2 发布
+- Stopped at: 已 `git commit` 61052c7（Release 0.2.2: week/month heatmap views and watchlist drag ordering），已 push origin main 和 annotated tag v0.2.2（远端 main 现在是 61052c7）。npm publish **未完成**：旧 npm token 401；`npm login --auth-type=web` 第一次浏览器登录成功但写 ~/.npmrc 被 workspace-write 沙箱 EPERM 挡住（token 没保存），第二次登录卡在 Security Key 2FA 的 Verifying，用户选择「取消 npm 发布」。npm registry 仍是 0.2.1，0.2.2 只存在于 GitHub/tag。
+- Decisions: D-11（此前 D-5/D-8~D-10 均在）；
+- Install: 0.2.2 package.json 已提交；之前 D-11 已通过 `plugin_manager` 停用→启用 stock-flick 应用到 desktop，之后未再改插件代码。GitHub push 成功（原 main 比 origin 领先 3 个 commit，这次一起推了）。
+- Waiting on user: 需要先在本机终端完成 `npm login`（安全密钥/OTP），之后才能 `npm publish --access public`。如果暂时不想发，GitHub 上 0.2.2 的 commit+tag 已存在但 npm 是 0.2.1；不要以为已发布。
+- Next: 用户登录好并确认 `npm whoami` 正常后，再执行 `npm publish --access public` → 按坑4等 registry 出现 0.2.2 → 做 lab-npm 安装复验 / 记录 0.2.2 发布；不要重复发 0.2.1。
+- Don't repeat: 不要重发 0.2.1；不要动 `PUBLISH.md`；给用户的命令不带行尾注释（坑 3）；不再使用 P020_Stocks/dsh-stock-flick 旧路径；改 link 插件 client.js 后不能只说「刷新页面」——DSH Electron 的 Host 不会因 reload 重新扫 bundle；不要再同时保留卡片级和 document 级两套落点判定；npm 登录未完成前不要反复发起 npm login / 不要在聊天里要验证码或 token
+- 备注：真实 `~/.dsh/dsh-stock-flick/state.json` 未被测试改动（测试都隔离 HOME）；真实顺序仍是 688825,600584,688981,002156,688012,688126,688820,601138,000977,002475,603259（updatedAt 05:48:27Z）。发布细节和 npm 登录受阻见坑 8。
 
 
 ## 项目概况
