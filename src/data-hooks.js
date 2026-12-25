@@ -82,6 +82,53 @@
       return v;
     }
 
+    /** 周/月涨跌幅基准：Host 按交易日算一次（首次约 30 秒），这里轮询到 ready 或 error。 */
+    function usePeriodData(period, tradeDate) {
+      const active = period !== 'day' && Boolean(tradeDate);
+      const [state, setState] = useState({ loading: false, data: null, error: '', done: 0, total: 0 });
+      const [retryNo, setRetryNo] = useState(0);
+      useEffect(() => {
+        if (!active) {
+          setState((old) => (old.loading || old.error ? { loading: false, data: null, error: '', done: 0, total: 0 } : old));
+          return undefined;
+        }
+        let alive = true;
+        let timer = null;
+        let failures = 0;
+        const load = async () => {
+          try {
+            const q = new URLSearchParams({ tradeDate, t: String(Date.now()) });
+            if (retryNo > 0) q.set('retry', '1');
+            const v = await fetchJson(`${API}/api/period?${q.toString()}`);
+            if (!alive) return;
+            if (v && v.ready && v.tradeDate === tradeDate) {
+              setState({ loading: false, data: v, error: '', done: v.total || 0, total: v.total || 0 });
+              return;
+            }
+            if (v && v.error) {
+              setState({ loading: false, data: null, error: v.error, done: v.done || 0, total: v.total || 0 });
+              return;
+            }
+            setState({ loading: true, data: null, error: '', done: v?.done || 0, total: v?.total || 0 });
+            timer = setTimeout(load, 800);
+          } catch (e) {
+            if (!alive) return;
+            failures++;
+            if (failures <= 2) timer = setTimeout(load, 1200);
+            else setState({ loading: false, data: null, error: e?.message || '加载失败', done: 0, total: 0 });
+          }
+        };
+        setState((old) => (
+          old.data && old.data.tradeDate === tradeDate
+            ? old
+            : { loading: true, data: null, error: '', done: 0, total: 0 }
+        ));
+        load();
+        return () => { alive = false; if (timer) clearTimeout(timer); };
+      }, [active, tradeDate, retryNo]);
+      return { ...state, retry: () => setRetryNo((n) => n + 1) };
+    }
+
     function useElementSize() {
       const ref = useRef(null);
       const [size, setSize] = useState({ w: 0, h: 0 });

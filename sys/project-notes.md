@@ -4,13 +4,16 @@
 
 ## Handoff
 
-Updated: 2026-12-15 10:09
-- Task: 兼容 DSH 0.3.0-rc.2，发布 `dsh-stock-flick@0.2.1`（只改 `engines.dsh` 与版本号，代码无需改）
-- Stopped at: npm `0.2.1` 已上线（latest，shasum `161287ec…`，线上包与仓库逐文件一致）；`lab` profile 在 0.3.0-rc.2 下复验通过；`desktop` 档案已从 npm 重装 0.2.1（plugin_manager 先 remove 再 install，application=applied），实时检查 `sidebar.panellist` 与 `main` 都有 `stock-flick` 注册；GitHub 远端还停在 `e2e2707`，本地 `main` 有 `58bafe7`（tag `v0.2.1`）和本次 `sys/` 记录提交，等用户推送
-- Decisions: D-4（本次新增坑 6、7）
-- Waiting on user: 1. 在本机终端执行 `git push --follow-tags`（坑 5） 2. 是否要修坑 6（K 线 501） 3. 在 DSH 里点一遍 `stock flick` 确认桌面端表现 4. README 和截图补写新功能仍等用户决定
-- Next: 1. 用户推送后用 `gh api` 核对 `main` 与 `v0.2.1` 标签 2. 如用户要求，处理坑 6 的 K 线回退
-- Don't repeat: 不要重发 0.2.1（已上线；坑 4 延迟约 2–3 分钟）；给用户的命令不带行尾注释（坑 3）；不动 `PUBLISH.md`；换已装版本要先用 plugin_manager `remove_bundle` 再 `install_bundle`；`temp/` 下的验证脚本与 lab 环境是本次新建，可删
+Updated: 2026-12-25 14:08
+- Task: 用户：蓝线出现了但有跳动、有两个蓝线位置，要求把线放到卡片（缝隙）正中 → D-11
+- Stopped at: 已做 D-11。原因是 D-10 同时保留了卡片 onDragOver（下半→本卡 after）和 document 几何判定（下半→下一张 before）两套表达：after 线贴本卡底、before 线贴下一张顶，8px gap 下相差 8px，state 在两者间来回切 → 跳动。① 删掉卡片上的 onDragEnter/onDragOver/onDrop 和 `.wl-list` 的 dragenter/dragover，`dropTargetAt(clientX,clientY)` 成为唯一落点来源：卡上半→该卡 before，卡下半→下一张 before，最后一张才 after；dragstart 初始 over 也用同一个函数。② CSS 把线和箭头往缝隙里挪 4px：before 线 top -7→-11、箭头 top -5→-9；after 线 bottom -7→-11、箭头 bottom -5→-9。Electron 隔离实例重启加载 D-11（rev ee3ce5b506e3）实测 gap=8px，marker lineCenter 与 `(above.bottom+target.top)/2` 完全相等 diff 0；源卡下半→下一张 before（不再 after），源卡/缝隙 hover、缝中 drop、Esc、持久化都通过，console 0 异常
+- Decisions: D-11（保留 D-9 行高修复、D-10 的 document 几何落点；交互仍 D-8 的 DSH 同款）
+- Install: D-11 构建后已再次 `set_plugin include:stock-flick` enabled=false → true（都是 changed:true、application:applied）。desktop profile link 当前目录，未发 npm/未升版本
+- Waiting on user: 在 DSH 左侧点回 stock flick（停用/启用时可能切走），提示里应仍有「拖动时的蓝色插入线就是落点」，再拖；蓝线应只有一条、在两张卡的缝正中。若仍是旧的，完全退出并重开 DSH
+- Next: 如要发布，改 `package.json` 版本 → `npm publish`（坑 4 延迟、坑 7 2FA）；README 兼容性段还没补 2026-12-25 的验证；截图没换；README 的周/月条目和拖动排序已改
+- Don't repeat: 不要重发 0.2.1；不要动 `PUBLISH.md`；给用户的命令不带行尾注释（坑 3）；不再使用 P020_Stocks/dsh-stock-flick 旧路径；周/月基准不能拿 5/20 日滚动涨幅当自然周/月（D-5）；改 link 插件 client.js 后不能只说「刷新页面」——DSH Electron 的 Host 不会因 reload 重新扫 bundle，要停用→启用插件或重启 DSH；不要再同时保留卡片级和 document 级两套落点判定
+- 备注：真实 `~/.dsh/dsh-stock-flick/state.json` 未被测试改动（测试都隔离 HOME）；用户 13:48 后尚未再改真实顺序：688825,600584,688981,002156,688012,688126,688820,601138,000977,002475,603259（updatedAt 05:48:27Z）
+
 
 ## 项目概况
 

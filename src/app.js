@@ -30,6 +30,28 @@
 
       const byCode = useMemo(() => new Map((snap?.stocks || []).map((s) => [s.code, s])), [snap]);
 
+      const period = db.settings.period || 'day';
+      // 快照刚从随包种子回退时（generatedAt 很旧）先别按旧交易日建周/月基准，等实时快照到位
+      const snapFresh = snap && Date.now() - (Date.parse(snap.meta?.generatedAt || '') || 0) < 3600e3;
+      const periodTradeDate = snapFresh ? snap.meta.tradeDate : '';
+      const periodQuery = usePeriodData(period, periodTradeDate);
+      const periodReady = period === 'day'
+        || Boolean(periodQuery.data?.ready && periodQuery.data.tradeDate === snap?.meta?.tradeDate);
+      const mapSnap = useMemo(() => {
+        if (period === 'day' || !periodReady || !snap) return snap;
+        const bases = periodQuery.data?.[period]?.bases;
+        return (bases && buildPeriodView(snap, bases)) || snap;
+      }, [snap, period, periodReady, periodQuery.data]);
+      const periodState = period === 'day' ? null : {
+        ready: periodReady,
+        loading: periodQuery.loading,
+        error: periodQuery.error,
+        done: periodQuery.done,
+        total: periodQuery.total,
+        retry: periodQuery.retry,
+        since: periodQuery.data?.[period]?.since || '',
+      };
+
       useEffect(() => {
         if (!snap || indsInit.current) return;
         indsInit.current = true;
@@ -172,9 +194,14 @@
               }, l)),
             ),
             h('div', { className: 'seg' },
-              h('button', { className: 'on' }, '今日'),
-              h('button', { disabled: true, title: '接日线后开放' }, '本周'),
-              h('button', { disabled: true, title: '接日线后开放' }, '本月'),
+              [['day', '今日'], ['week', '本周'], ['month', '本月']].map(([k, l]) => h('button', {
+                key: k,
+                className: period === k ? 'on' : '',
+                title: k === 'day' ? '今日涨跌幅' : k === 'week'
+                  ? '本周涨跌幅：自上周最后一个交易日收盘起'
+                  : '本月涨跌幅：自上个月最后一个交易日收盘起',
+                onClick: () => updateDb((d) => ({ ...d, settings: { ...d.settings, period: k } })),
+              }, l)),
             ),
             h('div', { className: 'ind-wrap' },
               h('button', {
@@ -182,7 +209,7 @@
                 onClick: (e) => { e.stopPropagation(); setFilterOpen((v) => !v); },
               }, '行业 ', h('span', { className: 'n' }, `${indOn}/${indTotal}`), ' ▾'),
               filterOpen && snap ? h(IndustryPanel, {
-                snap, inds: inds || new Set(), setInds, onClose: () => setFilterOpen(false),
+                snap: mapSnap, inds: inds || new Set(), setInds, onClose: () => setFilterOpen(false),
               }) : null,
             ),
           ) : null,
@@ -220,7 +247,8 @@
         ),
         h('div', { className: 'sf-view' + (tab === 'map' ? '' : ' hide') },
           h(MapView, {
-            snap, db, updateDb, inds, setInds,
+            snap: mapSnap, daySnap: snap, period, periodState,
+            db, updateDb, inds, setInds,
             metric: db.settings.metric,
             pushToast: push,
             onKline: setKlineCode,

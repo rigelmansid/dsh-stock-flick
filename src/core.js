@@ -67,13 +67,14 @@
       });
     }
 
-    /* Finviz 色阶：0 灰 → ±2% → ±4% 饱和；A 股红涨绿跌 */
+    /* Finviz 色阶：0 灰 → ±40% 刻度 → ±80% 刻度 → 满色；A 股红涨绿跌。
+       日线用 ±5%，周线 ±10%，月线 ±20%（scale 由调用方按周期传）。 */
     const COLOR_STOPS = [
-      [-5, [50, 204, 90]], [-4, [50, 204, 90]], [-2, [43, 150, 80]],
-      [0, [66, 67, 85]], [2, [199, 62, 67]], [4, [246, 52, 56]], [5, [246, 52, 56]],
+      [-1, [50, 204, 90]], [-0.8, [50, 204, 90]], [-0.4, [43, 150, 80]],
+      [0, [66, 67, 85]], [0.4, [199, 62, 67]], [0.8, [246, 52, 56]], [1, [246, 52, 56]],
     ];
-    function colorFor(pct) {
-      const p = clamp(pct == null ? 0 : pct, -5, 5);
+    function colorFor(pct, scale = 5) {
+      const p = clamp((pct == null ? 0 : pct) / (scale || 5), -1, 1);
       for (let i = 0; i < COLOR_STOPS.length - 1; i++) {
         const [a, ca] = COLOR_STOPS[i];
         const [b, cb] = COLOR_STOPS[i + 1];
@@ -90,6 +91,55 @@
       return metric === 'mktcap' ? (s.mktcap || 0) : metric === 'amount' ? (s.amount || 0) : (s.nmc || 0);
     }
     const METRIC_LABEL = { nmc: '流通市值', mktcap: '总市值', amount: '成交额' };
+
+    /* 周/月视图：用基准收盘价和当前价算每只股票的区间涨跌，再按流通市值加权重组行业、
+       申万一级和涨跌家数。只改 pct 及由它派生的汇总，其余行情字段仍是快照里的最新值。 */
+    function buildPeriodView(snap, bases) {
+      if (!snap || !bases) return null;
+      const r2 = (v) => Math.round(v * 100) / 100;
+      const stocks = snap.stocks.map((s) => {
+        const base = bases[s.code];
+        const pct = Number.isFinite(base) && base > 0 && s.price != null
+          ? r2((s.price / base - 1) * 100)
+          : null;
+        return { ...s, pct };
+      });
+      const sec = new Map();
+      const ind = new Map();
+      let sumNmc = 0;
+      let weighted = 0;
+      let up = 0;
+      let down = 0;
+      let flat = 0;
+      for (const s of stocks) {
+        const p = s.pct ?? 0;
+        if (p > 0.01) up++; else if (p < -0.01) down++; else flat++;
+        if (!s.nmc) continue;
+        sumNmc += s.nmc;
+        weighted += p * s.nmc;
+        let a = sec.get(s.sw1);
+        if (!a) { a = { nmc: 0, w: 0 }; sec.set(s.sw1, a); }
+        a.nmc += s.nmc; a.w += p * s.nmc;
+        let b = ind.get(s.sw2);
+        if (!b) { b = { nmc: 0, w: 0 }; ind.set(s.sw2, b); }
+        b.nmc += s.nmc; b.w += p * s.nmc;
+      }
+      const withPct = (x, table) => {
+        const a = table.get(x.name);
+        return { ...x, pct: a && a.nmc ? r2(a.w / a.nmc) : 0 };
+      };
+      return {
+        ...snap,
+        stocks,
+        sectors: snap.sectors.map((x) => withPct(x, sec)),
+        industries: snap.industries.map((x) => withPct(x, ind)),
+        meta: {
+          ...snap.meta,
+          weightedPct: sumNmc ? r2(weighted / sumNmc) : null,
+          sample: { ...snap.meta.sample, up, down, flat },
+        },
+      };
+    }
 
     /* squarified treemap：输入面积数组与矩形，返回同序矩形 */
     function squarify(values, rect) {
@@ -401,7 +451,7 @@
 
     const MAX_WATCH = 20;
     function defaultDb() {
-      return { watch: [], holdings: [], trades: [], alerts: [], alertLog: [], equity: [], settings: { metric: 'nmc' } };
+      return { watch: [], holdings: [], trades: [], alerts: [], alertLog: [], equity: [], settings: { metric: 'nmc', period: 'day' } };
     }
 
     function normalizeDb(raw) {
@@ -493,6 +543,8 @@
       }
       const metric = raw.settings?.metric;
       if (metric === 'nmc' || metric === 'mktcap' || metric === 'amount') s.settings.metric = metric;
+      const period = raw.settings?.period;
+      if (period === 'day' || period === 'week' || period === 'month') s.settings.period = period;
       return s;
     }
 

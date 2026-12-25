@@ -8,7 +8,7 @@
       return bars.filter((b) => keep.has(b.day));
     }
 
-    function WatchCard({ code, stock, active, onSelect, onRemove }) {
+    function WatchCard({ code, stock, active, onSelect, onRemove, dragProps }) {
       const k = useKline(stock?.symbol, 'day', 30);
       const closes = k.bars.slice(-30).map((b) => b.c);
       let spark = null;
@@ -32,9 +32,15 @@
       const name = stock?.name || code;
       const pct = stock?.pct;
       const sub = `${codeMarket(stock)} ${code}${stock?.sw2 ? ` · ${stock.sw2}` : ''}`;
-      return h('div', { className: 'wl-card' + (active ? ' on' : ''), 'data-code': code },
+      return h('div', {
+        className: 'wl-card' + (active ? ' on' : '') + (dragProps?.marker ? ` wl-drop-${dragProps.marker}` : ''),
+        'data-code': code,
+        draggable: Boolean(dragProps),
+        onDragStart: dragProps?.onDragStart,
+        onDragEnd: dragProps?.onDragEnd,
+      },
         h('button', {
-          type: 'button', className: 'wl-card-main', title: name,
+          type: 'button', className: 'wl-card-main', title: `${name} · 按住拖动排序`,
           onClick: () => onSelect(code),
         },
           h('div', { className: 'wl-card-top' },
@@ -297,6 +303,10 @@
       const [input, setInput] = useState('');
       const [err, setErr] = useState('');
       const byCode = useMemo(() => new Map((snap?.stocks || []).map((s) => [s.code, s])), [snap]);
+      const dragPreviewRef = useRef(null);
+      const dropCommitted = useRef(false);
+      const dragStateRef = useRef(null);
+      const [dragState, setDragState] = useState(null);
 
       useEffect(() => {
         if (sel && db.watch.includes(sel)) return;
@@ -340,6 +350,167 @@
         updateDb((d) => ({ ...d, watch: d.watch.filter((c) => c !== code) }));
         pushToast('已移出自选', byCode.get(code)?.name || code);
       };
+
+      /* 自选排序：用浏览器原生 HTML5 拖拽，照搬 DSH 侧栏会话栏的交互——
+         拖起时是跟手的卡片副本，落到某张卡片上半/下半就在其前面/后面画
+         蓝色小箭头 + 2px 插入线；松手后把新顺序写回 db.watch（Host 持久化）。 */
+      const clearDragPreview = () => {
+        const image = dragPreviewRef.current;
+        dragPreviewRef.current = null;
+        if (image) image.remove();
+      };
+
+      const startDragPreview = (e, rowEl) => {
+        clearDragPreview();
+        const rect = rowEl.getBoundingClientRect();
+        const style = getComputedStyle(rowEl);
+        /* 复制下来的 font 简写会把行高固化成 18.85px；克隆里的 9.5px 小字
+           会因此继承错行高、把整张卡片撑高裁掉底部。把行高还原成无单位的
+           比例交给子元素自己算（和原卡片继承 1.45 时的结果一致）。 */
+        const lineHeight = parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+        const copy = rowEl.cloneNode(true);
+        copy.removeAttribute('data-code');
+        copy.tabIndex = -1;
+        for (const control of copy.querySelectorAll('button, a[href], input, select, textarea, [tabindex], [contenteditable]')) {
+          control.tabIndex = -1;
+        }
+        copy.style.color = style.color;
+        const image = document.createElement('div');
+        image.className = 'sf-app wl-drag-preview';
+        image.inert = true;
+        image.setAttribute('aria-hidden', 'true');
+        Object.assign(image.style, {
+          left: `${-rect.width}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          font: style.font,
+          lineHeight: Number.isFinite(lineHeight) && lineHeight > 0 ? String(lineHeight) : 'normal',
+          background: style.backgroundColor,
+        });
+        image.append(copy);
+        document.body.append(image);
+        dragPreviewRef.current = image;
+        try {
+          e.dataTransfer.setDragImage(image, e.clientX - rect.left, e.clientY - rect.top);
+        } catch {
+          image.remove();
+          dragPreviewRef.current = null;
+        }
+      };
+
+      const reorderWatch = (watch, code, over) => {
+        const from = watch.indexOf(code);
+        if (from < 0 || !over) return null;
+        const target = watch.indexOf(over.code);
+        if (target < 0 || target === from) return null;
+        const rest = watch.filter((c) => c !== code);
+        rest.splice(rest.indexOf(over.code) + (over.half === 'after' ? 1 : 0), 0, code);
+        return rest.every((c, i) => c === watch[i]) ? null : rest;
+      };
+
+      const commitWatchDrag = (activeDrag, over) => {
+        if (dropCommitted.current) return;
+        dropCommitted.current = true;
+        dragStateRef.current = null;
+        setDragState(null);
+        updateDb((d) => {
+          const next = reorderWatch(d.watch, activeDrag.code, over);
+          return next ? { ...d, watch: next } : d;
+        });
+      };
+
+      /* 落点只用指针坐标算，和 dragover 的 target 无关：
+         卡片上半 → 这张卡的 before；卡片下半 → 下一张卡的 before（最后一张才 after）。
+         卡间的 8px 缝归到下一张卡的 before，所以同一道插入槽永远只有一张卡、
+         只有一个 before 表示，不会再在上一张的 after / 下一张的 before 之间跳。 */
+      const dropTargetAt = (clientX, clientY) => {
+        const list = document.querySelector('#watchView .wl-list');
+        if (!list) return null;
+        const lr = list.getBoundingClientRect();
+        if (clientX < lr.left || clientX > lr.right || clientY < lr.top || clientY > lr.bottom) return null;
+        const cards = Array.from(list.querySelectorAll(':scope > .wl-card'));
+        for (const el of cards) {
+          const r = el.getBoundingClientRect();
+          if (clientY <= r.top + r.height / 2) return { code: el.dataset.code, half: 'before' };
+        }
+        if (cards.length) return { code: cards[cards.length - 1].dataset.code, half: 'after' };
+        return null;
+      };
+
+      const setDropTarget = (code, half) => {
+        setDragState((d) => {
+          if (!d) return d;
+          if (d.over && d.over.code === code && d.over.half === half) return d;
+          const next = { ...d, over: { code, half } };
+          dragStateRef.current = next;
+          return next;
+        });
+      };
+
+      const startCardDrag = (e, code) => {
+        dropCommitted.current = false;
+        e.dataTransfer.effectAllowed = 'copyMove';
+        e.dataTransfer.setData('application/x-dsh-stock-watch', code);
+        e.dataTransfer.setData('text/plain', code);
+        /* 拖起时先用同一套几何落点放好插入线，不等第一个 dragover。 */
+        const hit = dropTargetAt(e.clientX, e.clientY) || { code, half: 'after' };
+        const next = { code, over: hit };
+        dragStateRef.current = next;
+        setDragState(next);
+        startDragPreview(e, e.currentTarget);
+      };
+
+      const endCardDrag = () => {
+        clearDragPreview();
+        const activeDrag = dragStateRef.current;
+        if (!dropCommitted.current) {
+          if (activeDrag && activeDrag.over) commitWatchDrag(activeDrag, activeDrag.over);
+          else {
+            dragStateRef.current = null;
+            setDragState(null);
+          }
+        }
+        dropCommitted.current = false;
+      };
+
+      /* 整个文档都接住 dragover/drop：拖出列表再松开也会按最后的插入线落位（和 DSH 会话栏一致）。
+         dragover 的 target 在原生拖拽里并不可靠（可能在卡片子节点、列表缝里，甚至还是
+         起拖的源卡），所以这里完全不用 target/closest，直接用指针的 clientX/clientY
+         和各卡片的 rect 做几何判断；只要指针在列表范围内，就一定能算出 before/after。
+         卡片自己的 onDragOver/onDragEnter/onDrop 不再挂，落点只有一个来源。 */
+      const dragActive = dragState !== null;
+      useEffect(() => {
+        if (!dragActive) return undefined;
+        const acceptDrag = (ev) => {
+          ev.preventDefault();
+          if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+          const hit = dropTargetAt(ev.clientX, ev.clientY);
+          if (hit) setDropTarget(hit.code, hit.half);
+        };
+        const acceptDrop = (ev) => {
+          ev.preventDefault();
+          const activeDrag = dragStateRef.current;
+          if (!activeDrag) return;
+          const hit = dropTargetAt(ev.clientX, ev.clientY);
+          commitWatchDrag(activeDrag, hit || activeDrag.over);
+        };
+        document.addEventListener('dragover', acceptDrag);
+        document.addEventListener('drop', acceptDrop);
+        return () => {
+          document.removeEventListener('dragover', acceptDrag);
+          document.removeEventListener('drop', acceptDrop);
+        };
+      }, [dragActive]);
+
+      /* 兜底：拖拽结束时万一有卡片还留着插入线 class（Chrome 原生拖拽偶发），手动清掉 */
+      useEffect(() => {
+        if (dragState) return;
+        for (const el of document.querySelectorAll('#watchView .wl-card.wl-drop-before, #watchView .wl-card.wl-drop-after')) {
+          el.classList.remove('wl-drop-before', 'wl-drop-after');
+        }
+      }, [dragState]);
+
+      useEffect(() => () => { clearDragPreview(); }, []);
 
       const importMd = async (file) => {
         if (!file) return;
@@ -390,7 +561,7 @@
               h('button', { className: 'wl-add-btn', type: 'submit' }, '添加'),
             ),
             err ? h('div', { className: 'wl-error' }, err) : null,
-            h('p', { className: 'wl-hint' }, `支持 A 股 6 位代码；逗号或空格分隔可一次添加多个，最多 ${MAX_WATCH} 只。自选保存在 Host，换窗口也一致。`),
+            h('p', { className: 'wl-hint' }, `支持 A 股 6 位代码；逗号或空格分隔可一次添加多个，最多 ${MAX_WATCH} 只。自选保存在 Host，换窗口也一致。按住卡片上下拖动可调整顺序，拖动时的蓝色插入线就是落点。`),
             h('div', { className: 'wl-imports' },
               h('label', { className: 'wl-link' }, '导入 .md',
                 h('input', {
@@ -400,12 +571,15 @@
               ),
             ),
             h('div', { className: 'wl-list' },
-              db.watch.length
-                ? db.watch.map((c) => h(WatchCard, {
-                  key: c, code: c, stock: byCode.get(c), active: c === sel,
-                  onSelect: setSel, onRemove: remove,
-                }))
-                : null,
+              db.watch.map((c) => h(WatchCard, {
+                key: c, code: c, stock: byCode.get(c), active: c === sel,
+                onSelect: setSel, onRemove: remove,
+                dragProps: {
+                  marker: dragState && dragState.over && dragState.over.code === c ? dragState.over.half : null,
+                  onDragStart: (e) => startCardDrag(e, c),
+                  onDragEnd: endCardDrag,
+                },
+              })),
             ),
             db.watch.length ? null : h('div', { className: 'wl-empty' },
               h('strong', null, '还没有自选股'),

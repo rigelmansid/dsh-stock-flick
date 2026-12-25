@@ -91,11 +91,11 @@
     }
 
     const Tile = React.memo(function Tile(props) {
-      const { t, hot, onEnter, onLeave, onOpen } = props;
+      const { t, hot, onEnter, onLeave, onOpen, scale } = props;
       return h('div', {
         className: 'tile' + (hot ? ' hot' : ''),
         'data-code': t.code,
-        style: { left: t.x, top: t.y, width: t.w, height: t.h, background: colorFor(t.pct) },
+        style: { left: t.x, top: t.y, width: t.w, height: t.h, background: colorFor(t.pct, scale) },
         title: `${t.name} ${fmtPct(t.pct)}`,
         onMouseEnter: (e) => onEnter(t, e),
         onMouseLeave: onLeave,
@@ -203,7 +203,8 @@
     }
 
     function StockCard(props) {
-      const { code, snap, db, updateDb, pushToast, onKline, onOpenAlerts, onPeer, onCardEnter, onCardLeave } = props;
+      const { code, snap, period = 'day', db, updateDb, pushToast, onKline, onOpenAlerts, onPeer, onCardEnter, onCardLeave } = props;
+      const periodWord = period === 'week' ? '本周' : period === 'month' ? '本月' : '';
       const ref = useRef(null);
       const [pos, setPos] = useState(null);
       const s = snap.stocks.find((x) => x.code === code);
@@ -294,8 +295,12 @@
           h('div', { className: 'name' }, s.name, h('span', { className: 'code' }, s.code)),
           h('div', { className: 'price-row' },
             h('span', { className: 'price ' + signCls(s.pct) }, fmtPrice(s.price)),
-            h('span', { className: 'chg ' + signCls(s.pct) }, fmtPct(s.pct)),
-            h('span', { className: 'chg ' + signCls(s.pct) }, s.price != null && s.prevClose != null ? fmtSigned(s.price - s.prevClose, 3) : '—'),
+            h('span', { className: 'chg ' + signCls(s.pct) }, (periodWord ? periodWord + ' ' : '') + fmtPct(s.pct)),
+            h('span', { className: 'chg ' + signCls(s.pct) },
+              s.price == null ? '—'
+                : period !== 'day'
+                  ? (s.pct == null ? '—' : fmtSigned(s.price - s.price / (1 + s.pct / 100), 3))
+                  : (s.prevClose != null ? fmtSigned(s.price - s.prevClose, 3) : '—')),
           ),
         ),
         h('div', { className: 'spark' },
@@ -381,7 +386,10 @@
     }
 
     function MapView(props) {
-      const { snap, db, updateDb, inds, setInds, metric, pushToast, onKline, onOpenAlerts, locate, active = true, overlayOpen = false } = props;
+      const { snap, daySnap, period = 'day', periodState = null, db, updateDb, inds, setInds, metric, pushToast, onKline, onOpenAlerts, locate, active = true, overlayOpen = false } = props;
+      const periodWord = period === 'week' ? '本周' : period === 'month' ? '本月' : '';
+      const pctScale = period === 'week' ? 10 : period === 'month' ? 20 : 5;
+      const detailSnap = daySnap || snap;
       const [mapRef, size] = useElementSize();
       const [hover, setHover] = useState(null);
       const [detail, setDetail] = useState(null); // 点击个股后打开详情浮卡的股票代码
@@ -400,7 +408,7 @@
         hideTimer.current = setTimeout(() => setHover(null), 200);
       };
 
-      const detailStock = detail && snap ? snap.stocks.find((s) => s.code === detail) : null;
+      const detailStock = detail && detailSnap ? detailSnap.stocks.find((s) => s.code === detail) : null;
 
       // 关闭浮卡后，鼠标停在原地时浏览器会补发一次 mouseenter，会让正下方不相干的股票弹出小卡；
       // 所以关闭时记下鼠标位置，直到鼠标真的移动（≥6px）之前不响应悬停。
@@ -445,6 +453,8 @@
       const info = snap ? [
         h('span', { className: 'i', key: 'i' }, 'ⓘ'),
         h('span', { key: 'txt' },
+          periodWord ? h('span', { key: 'pd', className: 'pd-period' },
+            periodWord, periodState?.since ? `（${periodState.since.slice(5)} 收盘起）` : '', ' · ') : null,
           h('b', null, stats.universe), ' 只 A 股 · ',
           h('b', null, stats.sectorCount), ' 一级 / ', h('b', null, stats.industryCount), ' 二级 · ',
           '覆盖流通市值 ', h('b', null, stats.coverage == null ? '—' : (stats.coverage * 100).toFixed(1) + '%'), ' · ',
@@ -461,12 +471,12 @@
         h('div', { id: 'info' },
           ...info,
           h('div', { id: 'legend' },
-            h('span', null, '-5%'),
+            h('span', null, `-${pctScale}%`),
             h('i', {
               className: 'track',
               style: { background: 'linear-gradient(90deg,rgb(50,204,90),rgb(43,150,80),rgb(66,67,85),rgb(199,62,67),rgb(246,52,56))' },
             }),
-            h('span', null, '+5%'),
+            h('span', null, `+${pctScale}%`),
           ),
         ),
         h('div', { id: 'map', ref: mapRef, onMouseLeave: scheduleHide, onMouseMove: onMapMove },
@@ -500,7 +510,7 @@
                     h('div', { className: 'ind-body', style: { top: ind.subH } },
                       ind.tiles.map((t) => h(Tile, {
                         key: t.code, t, hot: (hover?.kind === 'stock' && hover.code === t.code) || detail === t.code,
-                        onEnter, onLeave, onOpen,
+                        onEnter, onLeave, onOpen, scale: pctScale,
                       })),
                     ),
                   );
@@ -510,15 +520,28 @@
           }),
           hint ? h('div', { id: 'mapHint' }, hint) : null,
           layout.count ? null : h('div', { id: 'mapHint' }, !snap ? '加载快照…' : '没有可展示的股票'),
+          period !== 'day' && periodState && !periodState.ready ? h('div', { id: 'periodMask' },
+            h('div', { className: 'pm-card' },
+              periodState.error ? [
+                h('strong', { key: 't' }, `${periodWord}涨跌幅加载失败`),
+                h('div', { key: 'e', className: 'pm-sub' }, periodState.error),
+                h('button', { key: 'r', className: 'btn sm', onClick: periodState.retry }, '重试'),
+              ] : [
+                h('strong', { key: 't' }, `正在加载${periodWord}涨跌幅…`),
+                h('div', { key: 's', className: 'pm-sub' },
+                  periodState.total ? `${periodState.done} / ${periodState.total} 只` : '正在准备…'),
+              ],
+            ),
+          ) : null,
           detail && snap ? h(StockDetailCard, {
-            key: detail, code: detail, stock: detailStock, snap, db, updateDb, pushToast, onKline, onOpenAlerts,
+            key: detail, code: detail, stock: detailStock, snap: detailSnap, db, updateDb, pushToast, onKline, onOpenAlerts,
             onClose: closeDetail, blocked: overlayOpen,
           }) : null,
         ),
         hoveredStock && !detail ? h(StockCard, {
           key: hoveredStock.code,
           code: hoveredStock.code,
-          snap, db, updateDb, pushToast, onKline, onOpenAlerts,
+          snap, period, db, updateDb, pushToast, onKline, onOpenAlerts,
           onPeer: (c) => setHover({ kind: 'stock', code: c }),
           onCardEnter: clearHide,
           onCardLeave: scheduleHide,

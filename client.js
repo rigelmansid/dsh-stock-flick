@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
     const { useState, useEffect, useMemo, useRef, useCallback, useLayoutEffect } = React;
 
     const API = '/plugins/stock-flick';
-    const CSS = "\n.sf-app{\n  --bg:#0b0e12; --bg2:#0f1319; --panel:#11161d; --panel2:#141a22;\n  --line:#1e2530; --line2:#2a3140; --txt:#e6eaf0; --dim:#8b95a6; --dim2:#5b6574;\n  --yellow:#ffd400; --up:#ff4d5e; --down:#35d08a; --blue:#3f5bd0;\n  --bar:#262933;\n  --num:\"HelveticaNeue-CondensedBold\",\"Helvetica Neue Condensed\",\"Arial Narrow\",Impact,\"PingFang SC\",sans-serif;\n  --mono:\"SF Mono\",Menlo,Consolas,monospace;\n}\n.sf-app,.sf-app *{box-sizing:border-box}\n.sf-app{height:100%;margin:0;min-height:0}\n.sf-app{background:var(--bg);color:var(--txt);overflow:hidden;display:flex;flex-direction:column;\n  font:13px/1.45 -apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",system-ui,sans-serif;\n  -webkit-font-smoothing:antialiased}\n.sf-app button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}\n.sf-app input,.sf-app select{font:inherit;color:inherit}\n.sf-app .hide{display:none!important}\n.sf-app .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}\n.sf-app .up{color:var(--up)} .sf-app .down{color:var(--down)} .sf-app .flat{color:#a8b1bf}\n.sf-app .grow{flex:1}\n.sf-app .dim{color:var(--dim)}\n.sf-app .bad{color:#ff7b86}\n.sf-app h2,.sf-app h3{font-weight:600;margin:0}\n\n/* ---------------- top bar ---------------- */\n.sf-app #top{height:46px;flex:0 0 46px;display:flex;align-items:center;gap:12px;padding:0 12px;\n  background:var(--bg2);border-bottom:1px solid var(--line);z-index:40}\n.sf-app .brand{font-size:13.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}\n.sf-app .brand .tag{font-size:10px;font-weight:500;color:var(--dim);border:1px solid var(--line2);\n  border-radius:3px;padding:1px 4px;margin-left:6px;vertical-align:1px}\n.sf-app .tabs{display:flex;gap:2px;background:#090c10;border:1px solid var(--line);border-radius:6px;padding:2px}\n.sf-app .tabs button{height:26px;padding:0 12px;border-radius:4px;color:var(--dim);font-size:12.5px;white-space:nowrap}\n.sf-app .tabs button:hover{color:var(--txt)}\n.sf-app .tabs button.on{background:#1c232e;color:#fff}\n.sf-app .tabs .n{font-family:var(--mono);font-size:10.5px;color:var(--dim2);margin-left:2px}\n.sf-app .tabs button.on .n{color:#aeb8c8}\n.sf-app #mapTools{display:flex;align-items:center;gap:8px}\n.sf-app .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#0a0d11}\n.sf-app .seg button{height:26px;padding:0 10px;font-size:11.5px;color:var(--dim);border-right:1px solid var(--line);white-space:nowrap}\n.sf-app .seg button:last-child{border-right:0}\n.sf-app .seg button:hover{color:var(--txt)}\n.sf-app .seg button.on{background:#232b37;color:#fff}\n.sf-app .seg button:disabled{opacity:.32;cursor:not-allowed}\n.sf-app .ind-wrap{position:relative}\n.sf-app .btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;\n  border:1px solid var(--line2);background:#1a212b;color:#cfd6e2;font-size:11.5px;white-space:nowrap}\n.sf-app .btn:hover{background:#222b37}\n.sf-app .btn.primary{background:#2f4bd0;border-color:#3f5bd0;color:#fff}\n.sf-app .btn.primary:hover{background:#3a56e0}\n.sf-app .btn.ghost{background:transparent}\n.sf-app .btn.sm{height:22px;padding:0 8px;font-size:11px}\n.sf-app .btn .n{font-family:var(--mono);font-size:10.5px;opacity:.85}\n.sf-app .bell.on{border-color:var(--yellow);color:var(--yellow)}\n.sf-app #top .right{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--dim);font-size:11px;white-space:nowrap}\n.sf-app #status b{color:#cfd6e2;font-weight:500}\n.sf-app #status .mono{font-size:10.5px}\n\n/* industry dropdown */\n.sf-app .dropdown{position:absolute;top:33px;right:0;width:440px;background:#10151c;border:1px solid var(--line2);\n  border-radius:8px;box-shadow:0 16px 50px rgba(0,0,0,.6);padding:10px;z-index:80}\n.sf-app .drop-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:8px}\n.sf-app .drop-head button{color:#8fa6ff;font-size:10.5px;margin-left:8px}\n.sf-app .drop-head button:hover{color:#b9c6ff}\n.sf-app .drop-search{width:100%;height:26px;margin-bottom:8px}\n.sf-app .drop-list{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;max-height:58vh;overflow:auto}\n.sf-app .inditem{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:4px;font-size:11.5px;cursor:pointer}\n.sf-app .inditem:hover{background:#18202a}\n.sf-app .inditem input{accent-color:var(--yellow);margin:0}\n.sf-app .inditem span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app .inditem .sw1{color:var(--dim2);font-style:normal;font-size:9px;margin-right:4px}\n.sf-app .inditem em{font-family:var(--mono);font-style:normal;font-size:10.5px}\n\n/* ---------------- map view ---------------- */\n.sf-app #mapView{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}\n.sf-app #info{height:28px;flex:0 0 28px;display:flex;align-items:center;gap:8px;padding:0 12px;\n  border-bottom:1px solid var(--line);background:#0c1015;color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden}\n.sf-app #info .i{color:#7f8a9c;font-style:normal}\n.sf-app #info b{color:#cfd6e2;font-weight:500}\n.sf-app #info .up{color:var(--up)} .sf-app #info .down{color:var(--down)}\n.sf-app #legend{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10px;color:var(--dim2)}\n.sf-app #legend .track{width:132px;height:8px;border-radius:2px;border:1px solid #000;overflow:hidden}\n.sf-app #map{flex:1;min-height:0;position:relative;overflow:hidden;background:#080a0d}\n.sf-app #mapHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim2);\n  font-size:13px;pointer-events:none;text-align:center;padding:20px}\n.sf-app .sector{position:absolute;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.65)}\n.sf-app .sec-head{height:18px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 6px;\n  background:var(--bar);color:#cfd6e2;font-size:10.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden}\n.sf-app .sec-head .nm{overflow:hidden;text-overflow:ellipsis}\n.sf-app .sec-head .pct{font-family:var(--mono);font-size:10px;font-weight:500;flex:0 0 auto}\n.sf-app .sector.hdr-sh .sec-head,.sf-app .sector.ih .sec-head{background:var(--yellow);color:#111}\n.sf-app .sector.hdr-sh .sec-head .pct,.sf-app .sector.ih .sec-head .pct{color:#111}\n.sf-app .sector.ih{outline:2px solid var(--yellow);outline-offset:-2px;z-index:6}\n.sf-app .sector.ih .sec-body,.sf-app .sector.ih .ind-body{background:var(--yellow)}\n.sf-app .sec-body{position:absolute;left:0;right:0;bottom:0;overflow:hidden}\n.sf-app .industry{position:absolute;overflow:hidden}\n.sf-app .ind-head{height:12px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 4px;\n  background:#20242c;color:#b9c2d0;font-size:9px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden}\n.sf-app .ind-head .nm{overflow:hidden;text-overflow:ellipsis}\n.sf-app .ind-head .pct{font-family:var(--mono);font-size:8.5px;font-weight:500;flex:0 0 auto}\n.sf-app .ind-head.narrow .pct{display:none}\n.sf-app .industry.sh,.sf-app .industry.ih{outline:2px solid var(--yellow);outline-offset:-2px;z-index:5}\n.sf-app .industry.sh .ind-head,.sf-app .industry.ih .ind-head{background:var(--yellow);color:#111}\n.sf-app .industry.sh .ind-head .pct,.sf-app .industry.ih .ind-head .pct{color:#111}\n.sf-app .industry.sh .ind-body,.sf-app .industry.ih .ind-body{background:var(--yellow)}\n.sf-app .ind-body{position:absolute;left:0;right:0;bottom:0;overflow:hidden}\n.sf-app .tile{position:absolute;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;\n  justify-content:center;gap:1px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);line-height:1}\n.sf-app .tile .tk{font-family:var(--num);font-weight:700;letter-spacing:.01em}\n.sf-app .tile .nm{font-weight:600;opacity:1;max-width:98%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app .tile .sub{display:flex;align-items:baseline;gap:4px;font-family:var(--num);opacity:.9;max-width:96%;overflow:hidden;white-space:nowrap}\n.sf-app .tile .code{opacity:.72;letter-spacing:.02em}\n.sf-app .tile .pct{font-family:var(--num);opacity:.95}\n.sf-app .tile.hot{box-shadow:inset 0 0 0 3px var(--yellow);z-index:5}\n.sf-app .tile.loc{outline:3px solid var(--yellow);outline-offset:-3px;z-index:7;animation:pulse 1.5s ease-out}\n@keyframes pulse{0%{box-shadow:inset 0 0 0 3px var(--yellow),0 0 0 0 rgba(255,212,0,.75)}\n  70%{box-shadow:inset 0 0 0 3px var(--yellow),0 0 22px 8px rgba(255,212,0,.25)}\n  100%{box-shadow:inset 0 0 0 3px var(--yellow),0 0 0 0 rgba(255,212,0,0)}}\n\n/* hover card */\n.sf-app #card{position:fixed;left:0;top:0;width:322px;max-height:calc(100vh - 16px);background:#12161d;border:1px solid var(--line2);\n  border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.6);z-index:50;font-size:12px;overflow:auto;will-change:left,top}\n.sf-app #card .head{padding:9px 12px 8px;border-bottom:1px solid #232a35}\n.sf-app #card .sec-line{font-size:10px;color:var(--dim);letter-spacing:.02em;display:flex;gap:6px;align-items:center;\n  white-space:nowrap;overflow:hidden}\n.sf-app #card .sec-line .sep{color:var(--dim2)}\n.sf-app #card .name{font-size:15px;font-weight:600;margin-top:3px}\n.sf-app #card .name .code{font-family:var(--mono);font-weight:400;color:var(--dim);font-size:12px;margin-left:7px;letter-spacing:.02em}\n.sf-app #card .price-row{display:flex;align-items:baseline;gap:8px;margin-top:4px}\n.sf-app #card .price{font-family:var(--mono);font-size:23px;font-weight:700;letter-spacing:-.02em}\n.sf-app #card .chg{font-family:var(--mono);font-size:12.5px}\n.sf-app #card .spark{position:relative;height:56px;padding:6px 12px 4px;border-bottom:1px solid #232a35}\n.sf-app #card .spark svg{display:block;width:100%;height:40px}\n.sf-app #card .spark-note{font-size:9.5px;color:var(--dim2);margin-top:1px;font-family:var(--mono)}\n.sf-app #card .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#232a35}\n.sf-app #card .cell{background:#12161d;padding:5px 10px}\n.sf-app #card .cell .k{font-size:9.5px;color:var(--dim);letter-spacing:.02em}\n.sf-app #card .cell .v{font-family:var(--mono);font-size:12px;margin-top:1px}\n.sf-app #card .peers{padding:7px 12px 8px;border-top:1px solid #232a35}\n.sf-app #card .peers .pt{font-size:9.5px;color:var(--dim);margin-bottom:4px}\n.sf-app #card .prow{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:11px;cursor:pointer;border-radius:3px}\n.sf-app #card .prow:hover{background:#1a212b}\n.sf-app #card .prow .pn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app #card .prow .pc{font-family:var(--mono);font-size:9.5px;color:var(--dim2)}\n.sf-app #card .prow .pp{font-family:var(--mono);font-size:10.5px;width:52px;text-align:right}\n.sf-app #card .actions{display:flex;gap:6px;padding:8px 12px;border-top:1px solid #232a35;background:#0f1319}\n.sf-app #card .actions .btn{flex:1;justify-content:center}\n\n/* 点击个股的详情浮卡：盖在云图上，内容复用自选详情 */\n.sf-app .dlayer{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;\n  padding:16px;background:rgba(4,6,10,.62);backdrop-filter:blur(2px);animation:dfade .14s ease}\n.sf-app .dcard{position:relative;width:min(1040px,100%);max-height:100%;display:flex;flex-direction:column;\n  background:#0e1218;border:1px solid var(--line2);border-radius:12px;overflow:hidden;outline:0;\n  box-shadow:0 30px 90px rgba(0,0,0,.7);animation:dpop .16s ease}\n.sf-app .dhead{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;\n  padding:0 8px 0 20px;border-bottom:1px solid var(--line);background:var(--bg2)}\n.sf-app .dcrumb{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;white-space:nowrap;\n  font-size:11px;color:var(--dim)}\n.sf-app .dcrumb b{font-weight:600;color:#cfd6e2}\n.sf-app .dcrumb .mono{font-size:10.5px}\n.sf-app .dcrumb .sep{color:var(--dim2)}\n.sf-app .dclose{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;\n  border-radius:6px;color:var(--dim);font-size:15px;line-height:1}\n.sf-app .dclose:hover{background:#242c38;color:#fff}\n.sf-app .dclose:focus-visible{outline:2px solid #3f5bd0;outline-offset:1px}\n.sf-app .dbody{flex:1;min-height:0;overflow:auto;padding:18px 22px 26px;scrollbar-width:thin;container-type:inline-size}\n.sf-app .dbody .wd-detail{overflow:visible;padding:0}\n.sf-app .btn.sm.on{border-color:var(--yellow);color:var(--yellow)}\n@container (max-width:760px){\n  .sf-app .dbody .wd-stats{grid-template-columns:repeat(4,minmax(0,1fr))}\n  .sf-app .dbody .wd-grid2{grid-template-columns:1fr}\n}\n@keyframes dfade{from{opacity:0}to{opacity:1}}\n@keyframes dpop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}\n/* ---------------- list views ---------------- */\n.sf-app .view-list{flex:1;min-height:0;overflow:auto;padding:18px 24px 48px;background:var(--bg)}\n.sf-app .panel{max-width:1280px;margin:0 auto}\n.sf-app .vhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}\n.sf-app .vhead h2{font-size:14.5px}\n.sf-app .vhead .hint{font-size:11px;color:var(--dim2)}\n.sf-app .input{height:28px;padding:0 9px;background:#0c1015;border:1px solid var(--line2);border-radius:6px;\n  font-size:12px;color:var(--txt);outline:none;min-width:150px}\n.sf-app .input:focus{border-color:#3f5bd0}\n.sf-app .input::placeholder{color:var(--dim2)}\n.sf-app .filebtn{position:relative;overflow:hidden}\n.sf-app .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}\n.sf-app .tbl-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#0d1117}\n.sf-app .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:900px}\n.sf-app .tbl th{position:sticky;top:0;z-index:2;background:#11161d;color:var(--dim);font-weight:500;text-align:right;\n  padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}\n.sf-app .tbl th:hover{color:var(--txt)}\n.sf-app .tbl th.l{text-align:left}\n.sf-app .tbl th.sorted{color:#fff}\n.sf-app .tbl th .ar{font-size:9px;color:var(--yellow);margin-left:2px}\n.sf-app .tbl td{padding:6px 10px;border-bottom:1px solid #161c25;text-align:right;white-space:nowrap;\n  font-family:var(--mono);font-variant-numeric:tabular-nums}\n.sf-app .tbl td.l{text-align:left;font-family:inherit}\n.sf-app .tbl tbody tr{cursor:pointer}\n.sf-app .tbl tbody tr:hover{background:#121820}\n.sf-app .tbl tbody tr:last-child td{border-bottom:0}\n.sf-app .tbl tbody tr.sel{background:#1a1f28}\n.sf-app .tbl .dim{color:var(--dim)}\n.sf-app .tbl .nmcell{max-width:150px;overflow:hidden;text-overflow:ellipsis}\n.sf-app .tbl input{width:84px;height:24px;background:#0a0d11;border:1px solid var(--line2);border-radius:4px;\n  color:var(--txt);padding:0 6px;text-align:right;font-family:var(--mono);font-size:11.5px;outline:none}\n.sf-app .tbl input:focus{border-color:#3f5bd0}\n.sf-app .tbl .act{width:86px;text-align:right}\n.sf-app .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;\n  color:var(--dim);font-size:13px}\n.sf-app .iconbtn:hover{background:#242c38;color:#fff}\n.sf-app .iconbtn.warn:hover{background:#3a1d22;color:#ff7b86}\n.sf-app .empty{padding:46px 20px;text-align:center;color:var(--dim2);font-size:12.5px;line-height:1.9}\n.sf-app .empty.sm{padding:18px 10px;font-size:11.5px}\n.sf-app .summary{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}\n.sf-app .stat{background:#10151c;border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:132px}\n.sf-app .stat .k{font-size:10px;color:var(--dim);letter-spacing:.02em}\n.sf-app .stat .v{font-family:var(--mono);font-size:18px;margin-top:2px;letter-spacing:-.01em}\n.sf-app .stat .s{font-family:var(--mono);font-size:10px;color:var(--dim2);margin-top:1px}\n.sf-app .stat.wide{flex:1;min-width:300px;padding:8px 12px}\n.sf-app .subhead{display:flex;align-items:baseline;gap:10px;margin:22px 0 8px}\n.sf-app .subhead h3{font-size:13px}\n.sf-app .subhead .hint{font-size:10.5px;color:var(--dim2)}\n.sf-app .chip{display:inline-block;min-width:26px;padding:1px 5px;border-radius:3px;font-size:10.5px;font-family:var(--mono);text-align:center}\n.sf-app .chip.buy{background:#3a171d;color:#ff8b97}\n.sf-app .chip.sell{background:#0f3225;color:#4ee0a4}\n\n/* ---------------- 自选（dingpan 风格） ---------------- */\n.sf-app .watch-page{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}\n.sf-app .hold-page{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}\n.sf-app .hold-body{flex:1;min-height:0;overflow:auto;padding:16px 24px 40px}\n.sf-app .hold-body .panel{max-width:1560px;margin:0 auto}\n.sf-app .watch-head{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;\n  padding:18px 24px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}\n.sf-app .watch-heading{min-width:0}\n.sf-app .watch-eyebrow{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.12em;\n  text-transform:uppercase;color:var(--dim2)}\n.sf-app .watch-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}\n.sf-app .watch-title{margin:7px 0 0;font-size:22px;line-height:1.2;font-weight:650;letter-spacing:-.02em}\n.sf-app .watch-subtitle{margin:5px 0 0;font-size:11.5px;color:var(--dim)}\n.sf-app .watch-head-side{display:flex;align-items:center;gap:10px;padding-top:8px}\n.sf-app .watch-asof{font-size:10.5px;color:var(--dim2);font-variant-numeric:tabular-nums}\n.sf-app .watch-body{flex:1;min-height:0;width:100%;max-width:1560px;margin:0 auto;display:grid;\n  grid-template-columns:356px minmax(0,1fr);gap:16px;padding:16px 24px 0;overflow:hidden}\n.sf-app .wl-panel{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;\n  padding-bottom:24px;scrollbar-width:thin}\n.sf-app .wl-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px}\n.sf-app .wl-head h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}\n.sf-app .wl-count{font-size:10.5px;color:var(--dim2);font-variant-numeric:tabular-nums}\n.sf-app .wl-add{display:flex;gap:6px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}\n.sf-app .wl-add:focus-within{border-color:#3f5bd0}\n.sf-app .wl-input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--txt);font-size:12px;padding:4px 6px}\n.sf-app .wl-input::placeholder{color:var(--dim2)}\n.sf-app .wl-add-btn{height:30px;padding:0 12px;border-radius:7px;border:1px solid #3f5bd0;background:#2f4bd0;\n  color:#fff;font-size:11.5px;white-space:nowrap}\n.sf-app .wl-add-btn:hover{background:#3a56e0}\n.sf-app .wl-error{font-size:10.5px;color:#ff8b97;padding:0 2px;line-height:1.6}\n.sf-app .wl-hint{margin:0;padding:0 2px;font-size:10.5px;line-height:1.7;color:var(--dim2)}\n.sf-app .wl-imports{display:flex;gap:16px;padding:0 2px}\n.sf-app .wl-link{color:#8fa6ff;font-size:10.5px;cursor:pointer;background:none;border:0;padding:0}\n.sf-app .wl-link:hover{color:#b9c6ff}\n.sf-app .wl-list{display:flex;flex-direction:column;gap:8px;min-height:0}\n.sf-app .wl-card{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);\n  transition:border-color .15s,background .15s}\n.sf-app .wl-card:hover{border-color:#3a4252}\n.sf-app .wl-card.on{border-color:#cfd6e2;background:#151b24;box-shadow:0 0 0 1px rgba(207,214,226,.08)}\n.sf-app .wl-card-main{display:block;width:100%;padding:11px 12px 10px;text-align:left;border-radius:10px;cursor:pointer}\n.sf-app .wl-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:14px}\n.sf-app .wl-card-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app .wl-card-chg{font-family:var(--mono);font-size:11px;font-weight:600;white-space:nowrap}\n.sf-app .wl-card-sub{margin-top:2px;font-size:9.5px;color:var(--dim2);letter-spacing:.02em;\n  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sf-app .wl-card-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px}\n.sf-app .wl-card-price{font-family:var(--mono);font-size:17px;font-weight:650;letter-spacing:-.01em}\n.sf-app .wl-card-meta{font-size:9.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sf-app .wl-spark{display:block;width:100%;height:30px;margin-top:6px;overflow:visible}\n.sf-app .wl-spark-empty{height:30px;margin-top:6px;border-radius:4px;\n  background:linear-gradient(90deg,#141a22,#1c232e,#141a22);background-size:200% 100%;animation:wlshim 1.5s infinite linear}\n@keyframes wlshim{to{background-position:-200% 0}}\n.sf-app .wl-del{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:4px;color:var(--dim2);\n  font-size:13px;line-height:1;opacity:0;transition:.15s}\n.sf-app .wl-card:hover .wl-del{opacity:1}\n.sf-app .wl-del:hover{background:#3a1d22;color:#ff7b86}\n.sf-app .wl-empty{padding:26px 12px;text-align:center;color:var(--dim2);font-size:11px;line-height:1.9}\n.sf-app .wl-empty strong{display:block;color:#cfd6e2;font-size:12px;font-weight:600;margin-bottom:4px}\n\n.sf-app .wd-detail{min-width:0;min-height:0;overflow:auto;display:block;padding:2px 2px 30px;scrollbar-width:thin}\n.sf-app .wd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}\n.sf-app .wd-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.sf-app .wd-title{margin:0;font-size:20px;line-height:1.2;font-weight:650;letter-spacing:-.02em}\n.sf-app .wd-code{display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border:1px solid var(--line2);\n  border-radius:5px;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.04em}\n.sf-app .wd-trend{padding:2px 7px;border-radius:5px;border:1px solid var(--line2);font-size:10px;font-weight:600;color:var(--dim)}\n.sf-app .wd-trend.up{color:var(--up);border-color:#4a2a30;background:#201216}\n.sf-app .wd-trend.down{color:var(--down);border-color:#1d3a2d;background:#0f1e17}\n.sf-app .wd-price-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px}\n.sf-app .wd-price{font-family:var(--mono);font-size:34px;line-height:1;font-weight:650;letter-spacing:-.03em}\n.sf-app .wd-change{font-family:var(--mono);font-size:13px;font-weight:600}\n.sf-app .wd-asof{margin-top:8px;font-size:10px;color:var(--dim2)}\n.sf-app .wd-side-stats{display:flex;gap:8px;flex-wrap:wrap}\n.sf-app .wd-side{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 11px;min-width:88px}\n.sf-app .wd-side span{display:block;font-size:9px;color:var(--dim2)}\n.sf-app .wd-side strong{display:block;margin-top:2px;font-family:var(--mono);font-size:13px;font-weight:600}\n.sf-app .wd-stats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);\n  border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:14px}\n.sf-app .wd-stat{background:var(--panel);padding:7px 9px;min-width:0}\n.sf-app .wd-stat span{display:block;font-size:9px;color:var(--dim2);white-space:nowrap}\n.sf-app .wd-stat strong{display:block;margin-top:2px;font-family:var(--mono);font-size:11.5px;font-weight:500;\n  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sf-app .wd-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:10px;color:var(--dim2)}\n.sf-app .wd-meta b{color:var(--dim);font-weight:400}\n.sf-app .wd-chart-card{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 8px}\n.sf-app .wd-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px 6px}\n.sf-app .wd-chart-title{font-size:11px;font-weight:600;color:var(--dim)}\n.sf-app .wd-chart-title.up{color:var(--up)}\n.sf-app .wd-chart-title.down{color:var(--down)}\n.sf-app .wd-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:9.5px;color:var(--dim2)}\n.sf-app .wd-legend i{display:inline-block;width:7px;height:7px;border-radius:1px;margin-right:3px}\n.sf-app .wd-periods{display:flex;gap:2px;background:#090c10;border:1px solid var(--line);border-radius:6px;padding:2px}\n.sf-app .wd-periods button{height:22px;padding:0 9px;border-radius:4px;font-size:10.5px;color:var(--dim)}\n.sf-app .wd-periods button:hover{color:#fff}\n.sf-app .wd-periods button.on{background:#232b37;color:#fff}\n.sf-app .wd-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px 4px}\n.sf-app .wd-nav{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--dim2);min-width:0}\n.sf-app .wd-nav .range{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}\n.sf-app .wd-nav button,.sf-app .wd-zoom button{width:22px;height:22px;border:1px solid var(--line2);border-radius:5px;\n  color:var(--dim);font-size:12px;line-height:1}\n.sf-app .wd-nav button:hover,.sf-app .wd-zoom button:hover{background:#222b37;color:#fff}\n.sf-app .wd-nav button:disabled{opacity:.3;cursor:not-allowed}\n.sf-app .wd-zoom{display:flex;gap:4px}\n.sf-app .wd-chart-wrap{position:relative;height:360px;background:#0b0f14;border-radius:6px;overflow:hidden}\n.sf-app .wd-chart-wrap canvas{display:block;width:100%;height:100%;cursor:crosshair}\n.sf-app .wd-chart-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px 6px}\n.sf-app .wd-minute-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;min-width:0}\n.sf-app .wd-minute-head .mh-time{font-family:var(--mono);font-size:10.5px;color:var(--dim2)}\n.sf-app .wd-minute-head .mh-price{font-family:var(--mono);font-size:14px;font-weight:650}\n.sf-app .wd-minute-head .mh-pct{font-family:var(--mono);font-size:11px}\n.sf-app .wd-minute-head .mh-avg{font-size:10.5px;color:var(--dim)}\n.sf-app .wd-minute-head .mh-avg b{color:#e8c34a;font-family:var(--mono);font-weight:500}\n.sf-app .wd-source{margin-left:auto;font-size:9.5px;color:var(--dim2);letter-spacing:.03em;white-space:nowrap}\n.sf-app .wd-minute-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 2px 6px;font-size:10px;color:var(--dim2)}\n.sf-app .wd-minute-legend i{display:inline-block;width:14px;height:2px;border-radius:1px;margin-right:4px;vertical-align:2px}\n.sf-app .wd-minute-legend .ml-avg i{background:#e8c34a}\n.sf-app .wd-minute-legend .ml-price b,.sf-app .wd-minute-legend .ml-avg b{font-family:var(--mono);font-weight:500}\n.sf-app .wd-minute-legend .ml-avg b{color:#e8c34a}\n.sf-app .wd-minute-legend .ml-time{margin-left:auto;font-family:var(--mono)}\n\n.sf-app .wd-grid2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;margin-top:12px}\n.sf-app .wd-box{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:13px;min-width:0}\n.sf-app .wd-box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}\n.sf-app .wd-box-title{margin:0;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dim2)}\n.sf-app .wd-summary{margin:0;font-size:11.5px;line-height:1.75;color:#cdd5e2}\n.sf-app .wd-score-row{display:flex;align-items:baseline;gap:8px;margin-top:8px}\n.sf-app .wd-score{font-family:var(--mono);font-size:24px;font-weight:650;letter-spacing:-.02em}\n.sf-app .wd-score small{font-size:9px;margin-left:2px;color:var(--dim2)}\n.sf-app .wd-bias{font-size:10.5px;font-weight:600}\n.sf-app .wd-meter{position:relative;height:6px;border-radius:3px;margin-top:10px;\n  background:linear-gradient(90deg,var(--down),#424355 50%,var(--up));opacity:.85}\n.sf-app .wd-meter i{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:#0b0e12;\n  border:2px solid var(--txt);transform:translate(-50%,-50%);box-shadow:0 0 0 2px #0b0e12}\n.sf-app .wd-meter-labels{display:flex;justify-content:space-between;margin-top:5px;font-size:9px;color:var(--dim2)}\n.sf-app .wd-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);\n  border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px}\n.sf-app .wd-metric{background:var(--panel);padding:6px 8px;min-width:0}\n.sf-app .wd-metric span{display:block;font-size:9px;color:var(--dim2)}\n.sf-app .wd-metric strong{display:block;margin-top:1px;font-family:var(--mono);font-size:11px;font-weight:500}\n.sf-app .wd-signals{display:flex;flex-wrap:wrap;gap:5px}\n.sf-app .wd-signal{padding:2px 7px;border:1px solid var(--line2);border-radius:5px;font-size:10px;color:var(--dim)}\n.sf-app .wd-signal.up{color:var(--up);border-color:#4a2a30;background:#201216}\n.sf-app .wd-signal.down{color:var(--down);border-color:#1d3a2d;background:#0f1e17}\n.sf-app .wd-levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}\n.sf-app .wd-level{border:1px solid var(--line);border-radius:8px;background:#10151c;padding:7px 9px}\n.sf-app .wd-level span{display:block;font-size:9px;color:var(--dim2)}\n.sf-app .wd-level strong{display:block;margin-top:1px;font-family:var(--mono);font-size:13px;font-weight:600}\n.sf-app .wd-scenario{margin-top:10px;font-size:10.5px;line-height:1.7;color:var(--dim)}\n.sf-app .wd-risk{margin-top:8px;font-size:9.5px;line-height:1.6;color:var(--dim2)}\n.sf-app .wd-empty{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  color:var(--dim2);text-align:center;gap:6px;font-size:11.5px;line-height:1.8}\n.sf-app .wd-empty strong{color:#cfd6e2;font-size:13px;font-weight:600}\n.sf-app .wd-loading{min-height:420px;display:flex;align-items:center;justify-content:center;color:var(--dim2);font-size:12px}\n.sf-app .wd-locate{font-size:10px;color:#8fa6ff;margin-top:6px}\n.sf-app .wd-locate:hover{color:#b9c6ff}\n@media (max-width:1080px){\n  .sf-app .watch-page{overflow:auto}\n  .sf-app .watch-body{display:flex;flex-direction:column;overflow:visible;height:auto;padding-bottom:24px}\n  .sf-app .wl-panel{overflow:visible}\n  .sf-app .wd-detail{overflow:visible}\n  .sf-app .wd-stats{grid-template-columns:repeat(4,minmax(0,1fr))}\n  .sf-app .wd-grid2{grid-template-columns:1fr}\n  .sf-app .watch-head{flex-wrap:wrap}\n}\n\n/* ---------------- modals ---------------- */\n.sf-app .modal{position:fixed;inset:0;background:rgba(4,6,10,.62);backdrop-filter:blur(2px);\n  display:flex;align-items:center;justify-content:center;z-index:70}\n.sf-app .kpanel{width:min(1060px,94vw);height:min(690px,89vh);background:#0e1218;border:1px solid var(--line2);\n  border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.7)}\n.sf-app .khead{height:48px;flex:0 0 48px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line)}\n.sf-app .khead .ktitle{font-size:14px;font-weight:600}\n.sf-app .khead .ktitle .mono{color:var(--dim);font-weight:400;font-size:11.5px;margin-left:7px}\n.sf-app .khead .kmeta{font-family:var(--mono);font-size:11.5px;color:var(--dim)}\n.sf-app .khead .grow{flex:1}\n.sf-app .kbody{flex:1;min-height:0;position:relative;background:#0b0f14}\n.sf-app #kcv{display:block;cursor:crosshair}\n.sf-app .kfoot{height:28px;flex:0 0 28px;display:flex;align-items:center;padding:0 14px;\n  border-top:1px solid var(--line);color:var(--dim2);font-size:10.5px}\n.sf-app .ktip{position:absolute;z-index:3;background:rgba(16,21,28,.96);border:1px solid var(--line2);\n  border-radius:6px;padding:7px 9px;font-size:10.5px;font-family:var(--mono);pointer-events:none;\n  box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:172px}\n.sf-app .ktip .d{color:var(--dim);margin-bottom:4px}\n.sf-app .ktip .row{display:flex;justify-content:space-between;gap:14px;line-height:1.6}\n.sf-app .ktip .row span:first-child{color:var(--dim2)}\n.sf-app .tpanel{width:380px;background:#10151c;border:1px solid var(--line2);border-radius:10px;\n  box-shadow:0 30px 90px rgba(0,0,0,.7)}\n.sf-app .tpanel .thead{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line)}\n.sf-app .tpanel form{padding:14px;display:flex;flex-direction:column;gap:10px}\n.sf-app .tpanel label,.sf-app .tpanel .frow{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--dim)}\n.sf-app .tpanel label .input{flex:1}\n\n/* 记一笔里的股票下拉（输入名称或代码） */\n.sf-app .combo{position:relative;flex:1;min-width:0}\n.sf-app .combo .input{width:100%}\n.sf-app .combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px;list-style:none;\n  background:#10151c;border:1px solid var(--line2);border-radius:8px;box-shadow:0 16px 50px rgba(0,0,0,.6)}\n.sf-app .combo-item{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:5px;cursor:pointer;\n  font-size:12px;color:var(--txt)}\n.sf-app .combo-item.on{background:#1b2431}\n.sf-app .combo-item .ci-name{flex:0 0 auto;font-weight:600;white-space:nowrap}\n.sf-app .combo-item mark{background:none;color:var(--yellow)}\n.sf-app .combo-item .ci-code{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;color:var(--dim)}\n.sf-app .combo-item .ci-tag{flex:0 0 auto;font-size:9px;line-height:14px;padding:0 4px;border:1px solid var(--line2);\n  border-radius:3px;color:var(--dim)}\n.sf-app .combo-item .ci-ind{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\n  font-size:10px;color:var(--dim2)}\n.sf-app .combo-item .ci-pct{flex:0 0 auto;min-width:50px;text-align:right;font-family:var(--mono);font-size:10.5px}\n.sf-app .combo-empty,.sf-app .combo-more{padding:7px 8px;font-size:10.5px;line-height:1.5;color:var(--dim2)}\n.sf-app .combo-more{border-top:1px solid var(--line);margin-top:2px}\n.sf-app .tpanel .tfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}\n.sf-app .tpanel .hint{font-size:10.5px;color:var(--dim2);line-height:1.6}\n\n/* ---------------- alert drawer ---------------- */\n.sf-app .drawer{position:fixed;top:46px;right:0;bottom:0;width:392px;background:#0f1319;border-left:1px solid var(--line2);\n  z-index:60;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .18s ease;\n  box-shadow:-20px 0 60px rgba(0,0,0,.45)}\n.sf-app .drawer.open{transform:none}\n.sf-app .drawer-head{height:46px;flex:0 0 46px;display:flex;align-items:center;justify-content:space-between;\n  padding:0 14px;border-bottom:1px solid var(--line)}\n.sf-app .drawer-head h3{font-size:13px}\n.sf-app .drawer-body{flex:1;min-height:0;overflow:auto;padding:12px 14px 40px}\n.sf-app .alert-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}\n.sf-app .alert-form .input{width:100%;min-width:0}\n.sf-app .alert-form .full{grid-column:1/-1}\n.sf-app .alert-form select{height:28px;background:#0c1015;border:1px solid var(--line2);border-radius:6px;padding:0 6px;color:var(--txt);font-size:12px}\n.sf-app .alert-row{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #171d26}\n.sf-app .alert-row.off{opacity:.5}\n.sf-app .alert-row .ar-main{flex:1;min-width:0;font-size:11.5px}\n.sf-app .alert-row .ar-main b{font-weight:600}\n.sf-app .alert-row .ar-main .mono{color:var(--dim2);font-size:10px;margin-left:4px}\n.sf-app .alert-row .ar-cond{display:block;color:var(--dim);font-size:10.5px;margin-top:1px}\n.sf-app .alert-row .ar-act{display:flex;align-items:center;gap:4px}\n.sf-app .switch{position:relative;display:inline-block;width:28px;height:16px}\n.sf-app .switch input{opacity:0;width:0;height:0}\n.sf-app .switch span{position:absolute;inset:0;background:#2a3140;border-radius:8px;transition:.15s;cursor:pointer}\n.sf-app .switch span::after{content:\"\";position:absolute;width:12px;height:12px;left:2px;top:2px;background:#8b95a6;border-radius:50%;transition:.15s}\n.sf-app .switch input:checked+span{background:#4b5fd6}\n.sf-app .switch input:checked+span::after{transform:translateX(12px);background:#fff}\n.sf-app .log-row{display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid #171d26;font-size:10.5px;color:var(--dim)}\n.sf-app .log-row b{color:#cfd6e2;font-weight:500;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app .log-row .cond{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n/* ---------------- toast / error ---------------- */\n.sf-app #toasts{position:fixed;right:14px;bottom:14px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end}\n.sf-app .toast{width:300px;background:#151b24;border:1px solid var(--line2);border-left:3px solid var(--yellow);\n  border-radius:6px;padding:9px 11px;box-shadow:0 12px 40px rgba(0,0,0,.55);animation:tin .16s ease;\n  transition:opacity .3s,transform .3s}\n.sf-app .toast b{font-size:12px;font-weight:600}\n.sf-app .toast div{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.5}\n.sf-app .toast.out{opacity:0;transform:translateY(6px)}\n@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}\n.sf-app #errbar{position:fixed;left:12px;bottom:12px;z-index:95;max-width:60vw;background:#3a171d;color:#ffb3bb;\n  border:1px solid #6b2a33;border-radius:6px;padding:8px 12px;font-family:var(--mono);font-size:11px;white-space:pre-wrap}\n\n@media (max-width:1180px){\n  .sf-app #status{display:none}\n  .sf-app .brand .tag{display:none}\n}\n@media (max-width:980px){\n  .sf-app #mapTools .seg:last-of-type{display:none}\n  .sf-app #infoText{overflow:hidden;text-overflow:ellipsis}\n}\n\n/* ---------- P2 shell (React) ---------- */\n.sf-app .sf-view{flex:1;min-height:0;display:flex;flex-direction:column}\n.sf-app .sf-view.hide{display:none!important}\n.sf-app #watchView,.sf-app #holdView{flex:1;min-height:0}\n.sf-app .sf-app-status{color:var(--dim2)}\n";
+    const CSS = "\n.sf-app{\n  --bg:#0b0e12; --bg2:#0f1319; --panel:#11161d; --panel2:#141a22;\n  --line:#1e2530; --line2:#2a3140; --txt:#e6eaf0; --dim:#8b95a6; --dim2:#5b6574;\n  --yellow:#ffd400; --up:#ff4d5e; --down:#35d08a; --blue:#3f5bd0;\n  --bar:#262933;\n  --num:\"HelveticaNeue-CondensedBold\",\"Helvetica Neue Condensed\",\"Arial Narrow\",Impact,\"PingFang SC\",sans-serif;\n  --mono:\"SF Mono\",Menlo,Consolas,monospace;\n}\n.sf-app,.sf-app *{box-sizing:border-box}\n.sf-app{height:100%;margin:0;min-height:0}\n.sf-app{background:var(--bg);color:var(--txt);overflow:hidden;display:flex;flex-direction:column;\n  font:13px/1.45 -apple-system,BlinkMacSystemFont,\"PingFang SC\",\"Hiragino Sans GB\",\"Microsoft YaHei\",system-ui,sans-serif;\n  -webkit-font-smoothing:antialiased}\n.sf-app button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}\n.sf-app input,.sf-app select{font:inherit;color:inherit}\n.sf-app .hide{display:none!important}\n.sf-app .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}\n.sf-app .up{color:var(--up)} .sf-app .down{color:var(--down)} .sf-app .flat{color:#a8b1bf}\n.sf-app .grow{flex:1}\n.sf-app .dim{color:var(--dim)}\n.sf-app .bad{color:#ff7b86}\n.sf-app h2,.sf-app h3{font-weight:600;margin:0}\n\n/* ---------------- top bar ---------------- */\n.sf-app #top{height:46px;flex:0 0 46px;display:flex;align-items:center;gap:12px;padding:0 12px;\n  background:var(--bg2);border-bottom:1px solid var(--line);z-index:40}\n.sf-app .brand{font-size:13.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}\n.sf-app .brand .tag{font-size:10px;font-weight:500;color:var(--dim);border:1px solid var(--line2);\n  border-radius:3px;padding:1px 4px;margin-left:6px;vertical-align:1px}\n.sf-app .tabs{display:flex;gap:2px;background:#090c10;border:1px solid var(--line);border-radius:6px;padding:2px}\n.sf-app .tabs button{height:26px;padding:0 12px;border-radius:4px;color:var(--dim);font-size:12.5px;white-space:nowrap}\n.sf-app .tabs button:hover{color:var(--txt)}\n.sf-app .tabs button.on{background:#1c232e;color:#fff}\n.sf-app .tabs .n{font-family:var(--mono);font-size:10.5px;color:var(--dim2);margin-left:2px}\n.sf-app .tabs button.on .n{color:#aeb8c8}\n.sf-app #mapTools{display:flex;align-items:center;gap:8px}\n.sf-app .seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#0a0d11}\n.sf-app .seg button{height:26px;padding:0 10px;font-size:11.5px;color:var(--dim);border-right:1px solid var(--line);white-space:nowrap}\n.sf-app .seg button:last-child{border-right:0}\n.sf-app .seg button:hover{color:var(--txt)}\n.sf-app .seg button.on{background:#232b37;color:#fff}\n.sf-app .seg button:disabled{opacity:.32;cursor:not-allowed}\n.sf-app .ind-wrap{position:relative}\n.sf-app .btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;\n  border:1px solid var(--line2);background:#1a212b;color:#cfd6e2;font-size:11.5px;white-space:nowrap}\n.sf-app .btn:hover{background:#222b37}\n.sf-app .btn.primary{background:#2f4bd0;border-color:#3f5bd0;color:#fff}\n.sf-app .btn.primary:hover{background:#3a56e0}\n.sf-app .btn.ghost{background:transparent}\n.sf-app .btn.sm{height:22px;padding:0 8px;font-size:11px}\n.sf-app .btn .n{font-family:var(--mono);font-size:10.5px;opacity:.85}\n.sf-app .bell.on{border-color:var(--yellow);color:var(--yellow)}\n.sf-app #top .right{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--dim);font-size:11px;white-space:nowrap}\n.sf-app #status b{color:#cfd6e2;font-weight:500}\n.sf-app #status .mono{font-size:10.5px}\n\n/* industry dropdown */\n.sf-app .dropdown{position:absolute;top:33px;right:0;width:440px;background:#10151c;border:1px solid var(--line2);\n  border-radius:8px;box-shadow:0 16px 50px rgba(0,0,0,.6);padding:10px;z-index:80}\n.sf-app .drop-head{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--dim);margin-bottom:8px}\n.sf-app .drop-head button{color:#8fa6ff;font-size:10.5px;margin-left:8px}\n.sf-app .drop-head button:hover{color:#b9c6ff}\n.sf-app .drop-search{width:100%;height:26px;margin-bottom:8px}\n.sf-app .drop-list{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;max-height:58vh;overflow:auto}\n.sf-app .inditem{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:4px;font-size:11.5px;cursor:pointer}\n.sf-app .inditem:hover{background:#18202a}\n.sf-app .inditem input{accent-color:var(--yellow);margin:0}\n.sf-app .inditem span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app .inditem .sw1{color:var(--dim2);font-style:normal;font-size:9px;margin-right:4px}\n.sf-app .inditem em{font-family:var(--mono);font-style:normal;font-size:10.5px}\n\n/* ---------------- map view ---------------- */\n.sf-app #mapView{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}\n.sf-app #info{height:28px;flex:0 0 28px;display:flex;align-items:center;gap:8px;padding:0 12px;\n  border-bottom:1px solid var(--line);background:#0c1015;color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden}\n.sf-app #info .i{color:#7f8a9c;font-style:normal}\n.sf-app #info b{color:#cfd6e2;font-weight:500}\n.sf-app #info .up{color:var(--up)} .sf-app #info .down{color:var(--down)}\n.sf-app #info .pd-period{color:var(--yellow)}\n.sf-app #legend{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10px;color:var(--dim2)}\n.sf-app #legend .track{width:132px;height:8px;border-radius:2px;border:1px solid #000;overflow:hidden}\n.sf-app #map{flex:1;min-height:0;position:relative;overflow:hidden;background:#080a0d}\n.sf-app #mapHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim2);\n  font-size:13px;pointer-events:none;text-align:center;padding:20px}\n.sf-app #periodMask{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;\n  background:rgba(8,10,13,.78)}\n.sf-app #periodMask .pm-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 26px;\n  border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--txt);font-size:13px;\n  box-shadow:0 10px 30px rgba(0,0,0,.45)}\n.sf-app #periodMask .pm-card strong{font-size:14px;font-weight:600}\n.sf-app #periodMask .pm-sub{font-size:11px;color:var(--dim);font-family:var(--mono)}\n.sf-app .sector{position:absolute;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.65)}\n.sf-app .sec-head{height:18px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 6px;\n  background:var(--bar);color:#cfd6e2;font-size:10.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap;overflow:hidden}\n.sf-app .sec-head .nm{overflow:hidden;text-overflow:ellipsis}\n.sf-app .sec-head .pct{font-family:var(--mono);font-size:10px;font-weight:500;flex:0 0 auto}\n.sf-app .sector.hdr-sh .sec-head,.sf-app .sector.ih .sec-head{background:var(--yellow);color:#111}\n.sf-app .sector.hdr-sh .sec-head .pct,.sf-app .sector.ih .sec-head .pct{color:#111}\n.sf-app .sector.ih{outline:2px solid var(--yellow);outline-offset:-2px;z-index:6}\n.sf-app .sector.ih .sec-body,.sf-app .sector.ih .ind-body{background:var(--yellow)}\n.sf-app .sec-body{position:absolute;left:0;right:0;bottom:0;overflow:hidden}\n.sf-app .industry{position:absolute;overflow:hidden}\n.sf-app .ind-head{height:12px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 4px;\n  background:#20242c;color:#b9c2d0;font-size:9px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden}\n.sf-app .ind-head .nm{overflow:hidden;text-overflow:ellipsis}\n.sf-app .ind-head .pct{font-family:var(--mono);font-size:8.5px;font-weight:500;flex:0 0 auto}\n.sf-app .ind-head.narrow .pct{display:none}\n.sf-app .industry.sh,.sf-app .industry.ih{outline:2px solid var(--yellow);outline-offset:-2px;z-index:5}\n.sf-app .industry.sh .ind-head,.sf-app .industry.ih .ind-head{background:var(--yellow);color:#111}\n.sf-app .industry.sh .ind-head .pct,.sf-app .industry.ih .ind-head .pct{color:#111}\n.sf-app .industry.sh .ind-body,.sf-app .industry.ih .ind-body{background:var(--yellow)}\n.sf-app .ind-body{position:absolute;left:0;right:0;bottom:0;overflow:hidden}\n.sf-app .tile{position:absolute;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;\n  justify-content:center;gap:1px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);line-height:1}\n.sf-app .tile .tk{font-family:var(--num);font-weight:700;letter-spacing:.01em}\n.sf-app .tile .nm{font-weight:600;opacity:1;max-width:98%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app .tile .sub{display:flex;align-items:baseline;gap:4px;font-family:var(--num);opacity:.9;max-width:96%;overflow:hidden;white-space:nowrap}\n.sf-app .tile .code{opacity:.72;letter-spacing:.02em}\n.sf-app .tile .pct{font-family:var(--num);opacity:.95}\n.sf-app .tile.hot{box-shadow:inset 0 0 0 3px var(--yellow);z-index:5}\n.sf-app .tile.loc{outline:3px solid var(--yellow);outline-offset:-3px;z-index:7;animation:pulse 1.5s ease-out}\n@keyframes pulse{0%{box-shadow:inset 0 0 0 3px var(--yellow),0 0 0 0 rgba(255,212,0,.75)}\n  70%{box-shadow:inset 0 0 0 3px var(--yellow),0 0 22px 8px rgba(255,212,0,.25)}\n  100%{box-shadow:inset 0 0 0 3px var(--yellow),0 0 0 0 rgba(255,212,0,0)}}\n\n/* hover card */\n.sf-app #card{position:fixed;left:0;top:0;width:322px;max-height:calc(100vh - 16px);background:#12161d;border:1px solid var(--line2);\n  border-radius:8px;box-shadow:0 18px 50px rgba(0,0,0,.6);z-index:50;font-size:12px;overflow:auto;will-change:left,top}\n.sf-app #card .head{padding:9px 12px 8px;border-bottom:1px solid #232a35}\n.sf-app #card .sec-line{font-size:10px;color:var(--dim);letter-spacing:.02em;display:flex;gap:6px;align-items:center;\n  white-space:nowrap;overflow:hidden}\n.sf-app #card .sec-line .sep{color:var(--dim2)}\n.sf-app #card .name{font-size:15px;font-weight:600;margin-top:3px}\n.sf-app #card .name .code{font-family:var(--mono);font-weight:400;color:var(--dim);font-size:12px;margin-left:7px;letter-spacing:.02em}\n.sf-app #card .price-row{display:flex;align-items:baseline;gap:8px;margin-top:4px}\n.sf-app #card .price{font-family:var(--mono);font-size:23px;font-weight:700;letter-spacing:-.02em}\n.sf-app #card .chg{font-family:var(--mono);font-size:12.5px}\n.sf-app #card .spark{position:relative;height:56px;padding:6px 12px 4px;border-bottom:1px solid #232a35}\n.sf-app #card .spark svg{display:block;width:100%;height:40px}\n.sf-app #card .spark-note{font-size:9.5px;color:var(--dim2);margin-top:1px;font-family:var(--mono)}\n.sf-app #card .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#232a35}\n.sf-app #card .cell{background:#12161d;padding:5px 10px}\n.sf-app #card .cell .k{font-size:9.5px;color:var(--dim);letter-spacing:.02em}\n.sf-app #card .cell .v{font-family:var(--mono);font-size:12px;margin-top:1px}\n.sf-app #card .peers{padding:7px 12px 8px;border-top:1px solid #232a35}\n.sf-app #card .peers .pt{font-size:9.5px;color:var(--dim);margin-bottom:4px}\n.sf-app #card .prow{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:11px;cursor:pointer;border-radius:3px}\n.sf-app #card .prow:hover{background:#1a212b}\n.sf-app #card .prow .pn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app #card .prow .pc{font-family:var(--mono);font-size:9.5px;color:var(--dim2)}\n.sf-app #card .prow .pp{font-family:var(--mono);font-size:10.5px;width:52px;text-align:right}\n.sf-app #card .actions{display:flex;gap:6px;padding:8px 12px;border-top:1px solid #232a35;background:#0f1319}\n.sf-app #card .actions .btn{flex:1;justify-content:center}\n\n/* 点击个股的详情浮卡：盖在云图上，内容复用自选详情 */\n.sf-app .dlayer{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;\n  padding:16px;background:rgba(4,6,10,.62);backdrop-filter:blur(2px);animation:dfade .14s ease}\n.sf-app .dcard{position:relative;width:min(1040px,100%);max-height:100%;display:flex;flex-direction:column;\n  background:#0e1218;border:1px solid var(--line2);border-radius:12px;overflow:hidden;outline:0;\n  box-shadow:0 30px 90px rgba(0,0,0,.7);animation:dpop .16s ease}\n.sf-app .dhead{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:space-between;gap:12px;\n  padding:0 8px 0 20px;border-bottom:1px solid var(--line);background:var(--bg2)}\n.sf-app .dcrumb{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;white-space:nowrap;\n  font-size:11px;color:var(--dim)}\n.sf-app .dcrumb b{font-weight:600;color:#cfd6e2}\n.sf-app .dcrumb .mono{font-size:10.5px}\n.sf-app .dcrumb .sep{color:var(--dim2)}\n.sf-app .dclose{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;\n  border-radius:6px;color:var(--dim);font-size:15px;line-height:1}\n.sf-app .dclose:hover{background:#242c38;color:#fff}\n.sf-app .dclose:focus-visible{outline:2px solid #3f5bd0;outline-offset:1px}\n.sf-app .dbody{flex:1;min-height:0;overflow:auto;padding:18px 22px 26px;scrollbar-width:thin;container-type:inline-size}\n.sf-app .dbody .wd-detail{overflow:visible;padding:0}\n.sf-app .btn.sm.on{border-color:var(--yellow);color:var(--yellow)}\n@container (max-width:760px){\n  .sf-app .dbody .wd-stats{grid-template-columns:repeat(4,minmax(0,1fr))}\n  .sf-app .dbody .wd-grid2{grid-template-columns:1fr}\n}\n@keyframes dfade{from{opacity:0}to{opacity:1}}\n@keyframes dpop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}\n/* ---------------- list views ---------------- */\n.sf-app .view-list{flex:1;min-height:0;overflow:auto;padding:18px 24px 48px;background:var(--bg)}\n.sf-app .panel{max-width:1280px;margin:0 auto}\n.sf-app .vhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}\n.sf-app .vhead h2{font-size:14.5px}\n.sf-app .vhead .hint{font-size:11px;color:var(--dim2)}\n.sf-app .input{height:28px;padding:0 9px;background:#0c1015;border:1px solid var(--line2);border-radius:6px;\n  font-size:12px;color:var(--txt);outline:none;min-width:150px}\n.sf-app .input:focus{border-color:#3f5bd0}\n.sf-app .input::placeholder{color:var(--dim2)}\n.sf-app .filebtn{position:relative;overflow:hidden}\n.sf-app .filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}\n.sf-app .tbl-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#0d1117}\n.sf-app .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;min-width:900px}\n.sf-app .tbl th{position:sticky;top:0;z-index:2;background:#11161d;color:var(--dim);font-weight:500;text-align:right;\n  padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}\n.sf-app .tbl th:hover{color:var(--txt)}\n.sf-app .tbl th.l{text-align:left}\n.sf-app .tbl th.sorted{color:#fff}\n.sf-app .tbl th .ar{font-size:9px;color:var(--yellow);margin-left:2px}\n.sf-app .tbl td{padding:6px 10px;border-bottom:1px solid #161c25;text-align:right;white-space:nowrap;\n  font-family:var(--mono);font-variant-numeric:tabular-nums}\n.sf-app .tbl td.l{text-align:left;font-family:inherit}\n.sf-app .tbl tbody tr{cursor:pointer}\n.sf-app .tbl tbody tr:hover{background:#121820}\n.sf-app .tbl tbody tr:last-child td{border-bottom:0}\n.sf-app .tbl tbody tr.sel{background:#1a1f28}\n.sf-app .tbl .dim{color:var(--dim)}\n.sf-app .tbl .nmcell{max-width:150px;overflow:hidden;text-overflow:ellipsis}\n.sf-app .tbl input{width:84px;height:24px;background:#0a0d11;border:1px solid var(--line2);border-radius:4px;\n  color:var(--txt);padding:0 6px;text-align:right;font-family:var(--mono);font-size:11.5px;outline:none}\n.sf-app .tbl input:focus{border-color:#3f5bd0}\n.sf-app .tbl .act{width:86px;text-align:right}\n.sf-app .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;\n  color:var(--dim);font-size:13px}\n.sf-app .iconbtn:hover{background:#242c38;color:#fff}\n.sf-app .iconbtn.warn:hover{background:#3a1d22;color:#ff7b86}\n.sf-app .empty{padding:46px 20px;text-align:center;color:var(--dim2);font-size:12.5px;line-height:1.9}\n.sf-app .empty.sm{padding:18px 10px;font-size:11.5px}\n.sf-app .summary{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}\n.sf-app .stat{background:#10151c;border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:132px}\n.sf-app .stat .k{font-size:10px;color:var(--dim);letter-spacing:.02em}\n.sf-app .stat .v{font-family:var(--mono);font-size:18px;margin-top:2px;letter-spacing:-.01em}\n.sf-app .stat .s{font-family:var(--mono);font-size:10px;color:var(--dim2);margin-top:1px}\n.sf-app .stat.wide{flex:1;min-width:300px;padding:8px 12px}\n.sf-app .subhead{display:flex;align-items:baseline;gap:10px;margin:22px 0 8px}\n.sf-app .subhead h3{font-size:13px}\n.sf-app .subhead .hint{font-size:10.5px;color:var(--dim2)}\n.sf-app .chip{display:inline-block;min-width:26px;padding:1px 5px;border-radius:3px;font-size:10.5px;font-family:var(--mono);text-align:center}\n.sf-app .chip.buy{background:#3a171d;color:#ff8b97}\n.sf-app .chip.sell{background:#0f3225;color:#4ee0a4}\n\n/* ---------------- 自选（dingpan 风格） ---------------- */\n.sf-app .watch-page{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}\n.sf-app .hold-page{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}\n.sf-app .hold-body{flex:1;min-height:0;overflow:auto;padding:16px 24px 40px}\n.sf-app .hold-body .panel{max-width:1560px;margin:0 auto}\n.sf-app .watch-head{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;\n  padding:18px 24px 14px;border-bottom:1px solid var(--line);background:var(--bg2)}\n.sf-app .watch-heading{min-width:0}\n.sf-app .watch-eyebrow{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.12em;\n  text-transform:uppercase;color:var(--dim2)}\n.sf-app .watch-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}\n.sf-app .watch-title{margin:7px 0 0;font-size:22px;line-height:1.2;font-weight:650;letter-spacing:-.02em}\n.sf-app .watch-subtitle{margin:5px 0 0;font-size:11.5px;color:var(--dim)}\n.sf-app .watch-head-side{display:flex;align-items:center;gap:10px;padding-top:8px}\n.sf-app .watch-asof{font-size:10.5px;color:var(--dim2);font-variant-numeric:tabular-nums}\n.sf-app .watch-body{flex:1;min-height:0;width:100%;max-width:1560px;margin:0 auto;display:grid;\n  grid-template-columns:356px minmax(0,1fr);gap:16px;padding:16px 24px 0;overflow:hidden}\n.sf-app .wl-panel{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;\n  padding-bottom:24px;scrollbar-width:thin}\n.sf-app .wl-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px}\n.sf-app .wl-head h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}\n.sf-app .wl-count{font-size:10.5px;color:var(--dim2);font-variant-numeric:tabular-nums}\n.sf-app .wl-add{display:flex;gap:6px;padding:6px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}\n.sf-app .wl-add:focus-within{border-color:#3f5bd0}\n.sf-app .wl-input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--txt);font-size:12px;padding:4px 6px}\n.sf-app .wl-input::placeholder{color:var(--dim2)}\n.sf-app .wl-add-btn{height:30px;padding:0 12px;border-radius:7px;border:1px solid #3f5bd0;background:#2f4bd0;\n  color:#fff;font-size:11.5px;white-space:nowrap}\n.sf-app .wl-add-btn:hover{background:#3a56e0}\n.sf-app .wl-error{font-size:10.5px;color:#ff8b97;padding:0 2px;line-height:1.6}\n.sf-app .wl-hint{margin:0;padding:0 2px;font-size:10.5px;line-height:1.7;color:var(--dim2)}\n.sf-app .wl-imports{display:flex;gap:16px;padding:0 2px}\n.sf-app .wl-link{color:#8fa6ff;font-size:10.5px;cursor:pointer;background:none;border:0;padding:0}\n.sf-app .wl-link:hover{color:#b9c6ff}\n.sf-app .wl-list{display:flex;flex-direction:column;gap:8px;min-height:0}\n.sf-app .wl-card{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--panel);\n  transition:border-color .15s,background .15s;user-select:none;-webkit-user-select:none}\n.sf-app .wl-card:hover{border-color:#3a4252}\n.sf-app .wl-card.on{border-color:#cfd6e2;background:#151b24;box-shadow:0 0 0 1px rgba(207,214,226,.08)}\n.sf-app .wl-card-main{display:block;width:100%;padding:11px 12px 10px;text-align:left;border-radius:10px;cursor:pointer}\n.sf-app .wl-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:14px}\n.sf-app .wl-card-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app .wl-card-chg{font-family:var(--mono);font-size:11px;font-weight:600;white-space:nowrap}\n.sf-app .wl-card-sub{margin-top:2px;font-size:9.5px;color:var(--dim2);letter-spacing:.02em;\n  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sf-app .wl-card-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px}\n.sf-app .wl-card-price{font-family:var(--mono);font-size:17px;font-weight:650;letter-spacing:-.01em}\n.sf-app .wl-card-meta{font-size:9.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sf-app .wl-spark{display:block;width:100%;height:30px;margin-top:6px;overflow:visible}\n.sf-app .wl-spark-empty{height:30px;margin-top:6px;border-radius:4px;\n  background:linear-gradient(90deg,#141a22,#1c232e,#141a22);background-size:200% 100%;animation:wlshim 1.5s infinite linear}\n@keyframes wlshim{to{background-position:-200% 0}}\n.sf-app .wl-del{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:4px;color:var(--dim2);\n  font-size:13px;line-height:1;opacity:0;transition:.15s}\n.sf-app .wl-card:hover .wl-del{opacity:1}\n.sf-app .wl-del:hover{background:#3a1d22;color:#ff7b86}\n/* 拖拽排序：和 DSH 侧栏会话栏同款——悬停卡片上半/下半，在它的上方/下方画\n   一条左侧带小箭头的蓝色插入线（不占位、不改布局）。.wl-list 的 gap 是 8px，\n   after/before 的线都往缝里挪 4px，落在两张卡正中：同一个落位无论用上一张\n   after 还是下一张 before 表示，都是同一条线，不会左右跳。 */\n.sf-app .wl-card.wl-drop-before::before,\n.sf-app .wl-card.wl-drop-after::after{content:'';position:absolute;z-index:2;left:-8px;right:4px;height:12px;pointer-events:none;\n  background:linear-gradient(#7aa7ff 0 0) 4px 5px/calc(100% - 4px) 2px no-repeat}\n.sf-app .wl-card.wl-drop-before::after,\n.sf-app .wl-card.wl-drop-after::before{content:'';position:absolute;z-index:3;left:-6px;width:7px;height:7px;\n  border-top:2px solid #7aa7ff;border-right:2px solid #7aa7ff;transform:rotate(45deg);pointer-events:none}\n.sf-app .wl-card.wl-drop-before::before{top:-11px}\n.sf-app .wl-card.wl-drop-after::after{bottom:-11px}\n.sf-app .wl-card.wl-drop-before::after{top:-9px}\n.sf-app .wl-card.wl-drop-after::before{bottom:-9px}\n/* 原生 setDragImage 用的屏幕外卡片副本（把 .sf-app 变量和选择器一起带上） */\n.sf-app.wl-drag-preview{position:fixed;top:0;z-index:13000;pointer-events:none;overflow:hidden}\n.sf-app.wl-drag-preview>.wl-card{width:100%;height:100%;margin:0;box-sizing:border-box}\n.sf-app.wl-drag-preview .wl-del{opacity:0}\n.sf-app .wl-empty{padding:26px 12px;text-align:center;color:var(--dim2);font-size:11px;line-height:1.9}\n.sf-app .wl-empty strong{display:block;color:#cfd6e2;font-size:12px;font-weight:600;margin-bottom:4px}\n\n.sf-app .wd-detail{min-width:0;min-height:0;overflow:auto;display:block;padding:2px 2px 30px;scrollbar-width:thin}\n.sf-app .wd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}\n.sf-app .wd-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}\n.sf-app .wd-title{margin:0;font-size:20px;line-height:1.2;font-weight:650;letter-spacing:-.02em}\n.sf-app .wd-code{display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border:1px solid var(--line2);\n  border-radius:5px;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.04em}\n.sf-app .wd-trend{padding:2px 7px;border-radius:5px;border:1px solid var(--line2);font-size:10px;font-weight:600;color:var(--dim)}\n.sf-app .wd-trend.up{color:var(--up);border-color:#4a2a30;background:#201216}\n.sf-app .wd-trend.down{color:var(--down);border-color:#1d3a2d;background:#0f1e17}\n.sf-app .wd-price-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px}\n.sf-app .wd-price{font-family:var(--mono);font-size:34px;line-height:1;font-weight:650;letter-spacing:-.03em}\n.sf-app .wd-change{font-family:var(--mono);font-size:13px;font-weight:600}\n.sf-app .wd-asof{margin-top:8px;font-size:10px;color:var(--dim2)}\n.sf-app .wd-side-stats{display:flex;gap:8px;flex-wrap:wrap}\n.sf-app .wd-side{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 11px;min-width:88px}\n.sf-app .wd-side span{display:block;font-size:9px;color:var(--dim2)}\n.sf-app .wd-side strong{display:block;margin-top:2px;font-family:var(--mono);font-size:13px;font-weight:600}\n.sf-app .wd-stats{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;background:var(--line);\n  border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:14px}\n.sf-app .wd-stat{background:var(--panel);padding:7px 9px;min-width:0}\n.sf-app .wd-stat span{display:block;font-size:9px;color:var(--dim2);white-space:nowrap}\n.sf-app .wd-stat strong{display:block;margin-top:2px;font-family:var(--mono);font-size:11.5px;font-weight:500;\n  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.sf-app .wd-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:10px;color:var(--dim2)}\n.sf-app .wd-meta b{color:var(--dim);font-weight:400}\n.sf-app .wd-chart-card{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 8px}\n.sf-app .wd-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px 6px}\n.sf-app .wd-chart-title{font-size:11px;font-weight:600;color:var(--dim)}\n.sf-app .wd-chart-title.up{color:var(--up)}\n.sf-app .wd-chart-title.down{color:var(--down)}\n.sf-app .wd-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:9.5px;color:var(--dim2)}\n.sf-app .wd-legend i{display:inline-block;width:7px;height:7px;border-radius:1px;margin-right:3px}\n.sf-app .wd-periods{display:flex;gap:2px;background:#090c10;border:1px solid var(--line);border-radius:6px;padding:2px}\n.sf-app .wd-periods button{height:22px;padding:0 9px;border-radius:4px;font-size:10.5px;color:var(--dim)}\n.sf-app .wd-periods button:hover{color:#fff}\n.sf-app .wd-periods button.on{background:#232b37;color:#fff}\n.sf-app .wd-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px 4px}\n.sf-app .wd-nav{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--dim2);min-width:0}\n.sf-app .wd-nav .range{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}\n.sf-app .wd-nav button,.sf-app .wd-zoom button{width:22px;height:22px;border:1px solid var(--line2);border-radius:5px;\n  color:var(--dim);font-size:12px;line-height:1}\n.sf-app .wd-nav button:hover,.sf-app .wd-zoom button:hover{background:#222b37;color:#fff}\n.sf-app .wd-nav button:disabled{opacity:.3;cursor:not-allowed}\n.sf-app .wd-zoom{display:flex;gap:4px}\n.sf-app .wd-chart-wrap{position:relative;height:360px;background:#0b0f14;border-radius:6px;overflow:hidden}\n.sf-app .wd-chart-wrap canvas{display:block;width:100%;height:100%;cursor:crosshair}\n.sf-app .wd-chart-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:0 2px 6px}\n.sf-app .wd-minute-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;min-width:0}\n.sf-app .wd-minute-head .mh-time{font-family:var(--mono);font-size:10.5px;color:var(--dim2)}\n.sf-app .wd-minute-head .mh-price{font-family:var(--mono);font-size:14px;font-weight:650}\n.sf-app .wd-minute-head .mh-pct{font-family:var(--mono);font-size:11px}\n.sf-app .wd-minute-head .mh-avg{font-size:10.5px;color:var(--dim)}\n.sf-app .wd-minute-head .mh-avg b{color:#e8c34a;font-family:var(--mono);font-weight:500}\n.sf-app .wd-source{margin-left:auto;font-size:9.5px;color:var(--dim2);letter-spacing:.03em;white-space:nowrap}\n.sf-app .wd-minute-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 2px 6px;font-size:10px;color:var(--dim2)}\n.sf-app .wd-minute-legend i{display:inline-block;width:14px;height:2px;border-radius:1px;margin-right:4px;vertical-align:2px}\n.sf-app .wd-minute-legend .ml-avg i{background:#e8c34a}\n.sf-app .wd-minute-legend .ml-price b,.sf-app .wd-minute-legend .ml-avg b{font-family:var(--mono);font-weight:500}\n.sf-app .wd-minute-legend .ml-avg b{color:#e8c34a}\n.sf-app .wd-minute-legend .ml-time{margin-left:auto;font-family:var(--mono)}\n\n.sf-app .wd-grid2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px;margin-top:12px}\n.sf-app .wd-box{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:13px;min-width:0}\n.sf-app .wd-box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}\n.sf-app .wd-box-title{margin:0;font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dim2)}\n.sf-app .wd-summary{margin:0;font-size:11.5px;line-height:1.75;color:#cdd5e2}\n.sf-app .wd-score-row{display:flex;align-items:baseline;gap:8px;margin-top:8px}\n.sf-app .wd-score{font-family:var(--mono);font-size:24px;font-weight:650;letter-spacing:-.02em}\n.sf-app .wd-score small{font-size:9px;margin-left:2px;color:var(--dim2)}\n.sf-app .wd-bias{font-size:10.5px;font-weight:600}\n.sf-app .wd-meter{position:relative;height:6px;border-radius:3px;margin-top:10px;\n  background:linear-gradient(90deg,var(--down),#424355 50%,var(--up));opacity:.85}\n.sf-app .wd-meter i{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:#0b0e12;\n  border:2px solid var(--txt);transform:translate(-50%,-50%);box-shadow:0 0 0 2px #0b0e12}\n.sf-app .wd-meter-labels{display:flex;justify-content:space-between;margin-top:5px;font-size:9px;color:var(--dim2)}\n.sf-app .wd-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);\n  border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:10px}\n.sf-app .wd-metric{background:var(--panel);padding:6px 8px;min-width:0}\n.sf-app .wd-metric span{display:block;font-size:9px;color:var(--dim2)}\n.sf-app .wd-metric strong{display:block;margin-top:1px;font-family:var(--mono);font-size:11px;font-weight:500}\n.sf-app .wd-signals{display:flex;flex-wrap:wrap;gap:5px}\n.sf-app .wd-signal{padding:2px 7px;border:1px solid var(--line2);border-radius:5px;font-size:10px;color:var(--dim)}\n.sf-app .wd-signal.up{color:var(--up);border-color:#4a2a30;background:#201216}\n.sf-app .wd-signal.down{color:var(--down);border-color:#1d3a2d;background:#0f1e17}\n.sf-app .wd-levels{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}\n.sf-app .wd-level{border:1px solid var(--line);border-radius:8px;background:#10151c;padding:7px 9px}\n.sf-app .wd-level span{display:block;font-size:9px;color:var(--dim2)}\n.sf-app .wd-level strong{display:block;margin-top:1px;font-family:var(--mono);font-size:13px;font-weight:600}\n.sf-app .wd-scenario{margin-top:10px;font-size:10.5px;line-height:1.7;color:var(--dim)}\n.sf-app .wd-risk{margin-top:8px;font-size:9.5px;line-height:1.6;color:var(--dim2)}\n.sf-app .wd-empty{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  color:var(--dim2);text-align:center;gap:6px;font-size:11.5px;line-height:1.8}\n.sf-app .wd-empty strong{color:#cfd6e2;font-size:13px;font-weight:600}\n.sf-app .wd-loading{min-height:420px;display:flex;align-items:center;justify-content:center;color:var(--dim2);font-size:12px}\n.sf-app .wd-locate{font-size:10px;color:#8fa6ff;margin-top:6px}\n.sf-app .wd-locate:hover{color:#b9c6ff}\n@media (max-width:1080px){\n  .sf-app .watch-page{overflow:auto}\n  .sf-app .watch-body{display:flex;flex-direction:column;overflow:visible;height:auto;padding-bottom:24px}\n  .sf-app .wl-panel{overflow:visible}\n  .sf-app .wd-detail{overflow:visible}\n  .sf-app .wd-stats{grid-template-columns:repeat(4,minmax(0,1fr))}\n  .sf-app .wd-grid2{grid-template-columns:1fr}\n  .sf-app .watch-head{flex-wrap:wrap}\n}\n\n/* ---------------- modals ---------------- */\n.sf-app .modal{position:fixed;inset:0;background:rgba(4,6,10,.62);backdrop-filter:blur(2px);\n  display:flex;align-items:center;justify-content:center;z-index:70}\n.sf-app .kpanel{width:min(1060px,94vw);height:min(690px,89vh);background:#0e1218;border:1px solid var(--line2);\n  border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.7)}\n.sf-app .khead{height:48px;flex:0 0 48px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line)}\n.sf-app .khead .ktitle{font-size:14px;font-weight:600}\n.sf-app .khead .ktitle .mono{color:var(--dim);font-weight:400;font-size:11.5px;margin-left:7px}\n.sf-app .khead .kmeta{font-family:var(--mono);font-size:11.5px;color:var(--dim)}\n.sf-app .khead .grow{flex:1}\n.sf-app .kbody{flex:1;min-height:0;position:relative;background:#0b0f14}\n.sf-app #kcv{display:block;cursor:crosshair}\n.sf-app .kfoot{height:28px;flex:0 0 28px;display:flex;align-items:center;padding:0 14px;\n  border-top:1px solid var(--line);color:var(--dim2);font-size:10.5px}\n.sf-app .ktip{position:absolute;z-index:3;background:rgba(16,21,28,.96);border:1px solid var(--line2);\n  border-radius:6px;padding:7px 9px;font-size:10.5px;font-family:var(--mono);pointer-events:none;\n  box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:172px}\n.sf-app .ktip .d{color:var(--dim);margin-bottom:4px}\n.sf-app .ktip .row{display:flex;justify-content:space-between;gap:14px;line-height:1.6}\n.sf-app .ktip .row span:first-child{color:var(--dim2)}\n.sf-app .tpanel{width:380px;background:#10151c;border:1px solid var(--line2);border-radius:10px;\n  box-shadow:0 30px 90px rgba(0,0,0,.7)}\n.sf-app .tpanel .thead{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line)}\n.sf-app .tpanel form{padding:14px;display:flex;flex-direction:column;gap:10px}\n.sf-app .tpanel label,.sf-app .tpanel .frow{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--dim)}\n.sf-app .tpanel label .input{flex:1}\n\n/* 记一笔里的股票下拉（输入名称或代码） */\n.sf-app .combo{position:relative;flex:1;min-width:0}\n.sf-app .combo .input{width:100%}\n.sf-app .combo-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px;list-style:none;\n  background:#10151c;border:1px solid var(--line2);border-radius:8px;box-shadow:0 16px 50px rgba(0,0,0,.6)}\n.sf-app .combo-item{display:flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:5px;cursor:pointer;\n  font-size:12px;color:var(--txt)}\n.sf-app .combo-item.on{background:#1b2431}\n.sf-app .combo-item .ci-name{flex:0 0 auto;font-weight:600;white-space:nowrap}\n.sf-app .combo-item mark{background:none;color:var(--yellow)}\n.sf-app .combo-item .ci-code{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;color:var(--dim)}\n.sf-app .combo-item .ci-tag{flex:0 0 auto;font-size:9px;line-height:14px;padding:0 4px;border:1px solid var(--line2);\n  border-radius:3px;color:var(--dim)}\n.sf-app .combo-item .ci-ind{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;\n  font-size:10px;color:var(--dim2)}\n.sf-app .combo-item .ci-pct{flex:0 0 auto;min-width:50px;text-align:right;font-family:var(--mono);font-size:10.5px}\n.sf-app .combo-empty,.sf-app .combo-more{padding:7px 8px;font-size:10.5px;line-height:1.5;color:var(--dim2)}\n.sf-app .combo-more{border-top:1px solid var(--line);margin-top:2px}\n.sf-app .tpanel .tfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}\n.sf-app .tpanel .hint{font-size:10.5px;color:var(--dim2);line-height:1.6}\n\n/* ---------------- alert drawer ---------------- */\n.sf-app .drawer{position:fixed;top:46px;right:0;bottom:0;width:392px;background:#0f1319;border-left:1px solid var(--line2);\n  z-index:60;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .18s ease;\n  box-shadow:-20px 0 60px rgba(0,0,0,.45)}\n.sf-app .drawer.open{transform:none}\n.sf-app .drawer-head{height:46px;flex:0 0 46px;display:flex;align-items:center;justify-content:space-between;\n  padding:0 14px;border-bottom:1px solid var(--line)}\n.sf-app .drawer-head h3{font-size:13px}\n.sf-app .drawer-body{flex:1;min-height:0;overflow:auto;padding:12px 14px 40px}\n.sf-app .alert-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}\n.sf-app .alert-form .input{width:100%;min-width:0}\n.sf-app .alert-form .full{grid-column:1/-1}\n.sf-app .alert-form select{height:28px;background:#0c1015;border:1px solid var(--line2);border-radius:6px;padding:0 6px;color:var(--txt);font-size:12px}\n.sf-app .alert-row{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid #171d26}\n.sf-app .alert-row.off{opacity:.5}\n.sf-app .alert-row .ar-main{flex:1;min-width:0;font-size:11.5px}\n.sf-app .alert-row .ar-main b{font-weight:600}\n.sf-app .alert-row .ar-main .mono{color:var(--dim2);font-size:10px;margin-left:4px}\n.sf-app .alert-row .ar-cond{display:block;color:var(--dim);font-size:10.5px;margin-top:1px}\n.sf-app .alert-row .ar-act{display:flex;align-items:center;gap:4px}\n.sf-app .switch{position:relative;display:inline-block;width:28px;height:16px}\n.sf-app .switch input{opacity:0;width:0;height:0}\n.sf-app .switch span{position:absolute;inset:0;background:#2a3140;border-radius:8px;transition:.15s;cursor:pointer}\n.sf-app .switch span::after{content:\"\";position:absolute;width:12px;height:12px;left:2px;top:2px;background:#8b95a6;border-radius:50%;transition:.15s}\n.sf-app .switch input:checked+span{background:#4b5fd6}\n.sf-app .switch input:checked+span::after{transform:translateX(12px);background:#fff}\n.sf-app .log-row{display:flex;align-items:center;gap:8px;padding:5px 2px;border-bottom:1px solid #171d26;font-size:10.5px;color:var(--dim)}\n.sf-app .log-row b{color:#cfd6e2;font-weight:500;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sf-app .log-row .cond{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n\n/* ---------------- toast / error ---------------- */\n.sf-app #toasts{position:fixed;right:14px;bottom:14px;z-index:90;display:flex;flex-direction:column;gap:8px;align-items:flex-end}\n.sf-app .toast{width:300px;background:#151b24;border:1px solid var(--line2);border-left:3px solid var(--yellow);\n  border-radius:6px;padding:9px 11px;box-shadow:0 12px 40px rgba(0,0,0,.55);animation:tin .16s ease;\n  transition:opacity .3s,transform .3s}\n.sf-app .toast b{font-size:12px;font-weight:600}\n.sf-app .toast div{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.5}\n.sf-app .toast.out{opacity:0;transform:translateY(6px)}\n@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}\n.sf-app #errbar{position:fixed;left:12px;bottom:12px;z-index:95;max-width:60vw;background:#3a171d;color:#ffb3bb;\n  border:1px solid #6b2a33;border-radius:6px;padding:8px 12px;font-family:var(--mono);font-size:11px;white-space:pre-wrap}\n\n@media (max-width:1180px){\n  .sf-app #status{display:none}\n  .sf-app .brand .tag{display:none}\n}\n@media (max-width:980px){\n  .sf-app #mapTools .seg:last-of-type{display:none}\n  .sf-app #infoText{overflow:hidden;text-overflow:ellipsis}\n}\n\n/* ---------- P2 shell (React) ---------- */\n.sf-app .sf-view{flex:1;min-height:0;display:flex;flex-direction:column}\n.sf-app .sf-view.hide{display:none!important}\n.sf-app #watchView,.sf-app #holdView{flex:1;min-height:0}\n.sf-app .sf-app-status{color:var(--dim2)}\n";
 
     /* ------------------------------------------------------------ 工具 */
 
@@ -74,13 +74,14 @@ window.__ModuleLoader__.load({
       });
     }
 
-    /* Finviz 色阶：0 灰 → ±2% → ±4% 饱和；A 股红涨绿跌 */
+    /* Finviz 色阶：0 灰 → ±40% 刻度 → ±80% 刻度 → 满色；A 股红涨绿跌。
+       日线用 ±5%，周线 ±10%，月线 ±20%（scale 由调用方按周期传）。 */
     const COLOR_STOPS = [
-      [-5, [50, 204, 90]], [-4, [50, 204, 90]], [-2, [43, 150, 80]],
-      [0, [66, 67, 85]], [2, [199, 62, 67]], [4, [246, 52, 56]], [5, [246, 52, 56]],
+      [-1, [50, 204, 90]], [-0.8, [50, 204, 90]], [-0.4, [43, 150, 80]],
+      [0, [66, 67, 85]], [0.4, [199, 62, 67]], [0.8, [246, 52, 56]], [1, [246, 52, 56]],
     ];
-    function colorFor(pct) {
-      const p = clamp(pct == null ? 0 : pct, -5, 5);
+    function colorFor(pct, scale = 5) {
+      const p = clamp((pct == null ? 0 : pct) / (scale || 5), -1, 1);
       for (let i = 0; i < COLOR_STOPS.length - 1; i++) {
         const [a, ca] = COLOR_STOPS[i];
         const [b, cb] = COLOR_STOPS[i + 1];
@@ -97,6 +98,55 @@ window.__ModuleLoader__.load({
       return metric === 'mktcap' ? (s.mktcap || 0) : metric === 'amount' ? (s.amount || 0) : (s.nmc || 0);
     }
     const METRIC_LABEL = { nmc: '流通市值', mktcap: '总市值', amount: '成交额' };
+
+    /* 周/月视图：用基准收盘价和当前价算每只股票的区间涨跌，再按流通市值加权重组行业、
+       申万一级和涨跌家数。只改 pct 及由它派生的汇总，其余行情字段仍是快照里的最新值。 */
+    function buildPeriodView(snap, bases) {
+      if (!snap || !bases) return null;
+      const r2 = (v) => Math.round(v * 100) / 100;
+      const stocks = snap.stocks.map((s) => {
+        const base = bases[s.code];
+        const pct = Number.isFinite(base) && base > 0 && s.price != null
+          ? r2((s.price / base - 1) * 100)
+          : null;
+        return { ...s, pct };
+      });
+      const sec = new Map();
+      const ind = new Map();
+      let sumNmc = 0;
+      let weighted = 0;
+      let up = 0;
+      let down = 0;
+      let flat = 0;
+      for (const s of stocks) {
+        const p = s.pct ?? 0;
+        if (p > 0.01) up++; else if (p < -0.01) down++; else flat++;
+        if (!s.nmc) continue;
+        sumNmc += s.nmc;
+        weighted += p * s.nmc;
+        let a = sec.get(s.sw1);
+        if (!a) { a = { nmc: 0, w: 0 }; sec.set(s.sw1, a); }
+        a.nmc += s.nmc; a.w += p * s.nmc;
+        let b = ind.get(s.sw2);
+        if (!b) { b = { nmc: 0, w: 0 }; ind.set(s.sw2, b); }
+        b.nmc += s.nmc; b.w += p * s.nmc;
+      }
+      const withPct = (x, table) => {
+        const a = table.get(x.name);
+        return { ...x, pct: a && a.nmc ? r2(a.w / a.nmc) : 0 };
+      };
+      return {
+        ...snap,
+        stocks,
+        sectors: snap.sectors.map((x) => withPct(x, sec)),
+        industries: snap.industries.map((x) => withPct(x, ind)),
+        meta: {
+          ...snap.meta,
+          weightedPct: sumNmc ? r2(weighted / sumNmc) : null,
+          sample: { ...snap.meta.sample, up, down, flat },
+        },
+      };
+    }
 
     /* squarified treemap：输入面积数组与矩形，返回同序矩形 */
     function squarify(values, rect) {
@@ -408,7 +458,7 @@ window.__ModuleLoader__.load({
 
     const MAX_WATCH = 20;
     function defaultDb() {
-      return { watch: [], holdings: [], trades: [], alerts: [], alertLog: [], equity: [], settings: { metric: 'nmc' } };
+      return { watch: [], holdings: [], trades: [], alerts: [], alertLog: [], equity: [], settings: { metric: 'nmc', period: 'day' } };
     }
 
     function normalizeDb(raw) {
@@ -500,6 +550,8 @@ window.__ModuleLoader__.load({
       }
       const metric = raw.settings?.metric;
       if (metric === 'nmc' || metric === 'mktcap' || metric === 'amount') s.settings.metric = metric;
+      const period = raw.settings?.period;
+      if (period === 'day' || period === 'week' || period === 'month') s.settings.period = period;
       return s;
     }
 
@@ -588,6 +640,53 @@ window.__ModuleLoader__.load({
         return () => { alive = false; };
       }, [symbol, period, count]);
       return v;
+    }
+
+    /** 周/月涨跌幅基准：Host 按交易日算一次（首次约 30 秒），这里轮询到 ready 或 error。 */
+    function usePeriodData(period, tradeDate) {
+      const active = period !== 'day' && Boolean(tradeDate);
+      const [state, setState] = useState({ loading: false, data: null, error: '', done: 0, total: 0 });
+      const [retryNo, setRetryNo] = useState(0);
+      useEffect(() => {
+        if (!active) {
+          setState((old) => (old.loading || old.error ? { loading: false, data: null, error: '', done: 0, total: 0 } : old));
+          return undefined;
+        }
+        let alive = true;
+        let timer = null;
+        let failures = 0;
+        const load = async () => {
+          try {
+            const q = new URLSearchParams({ tradeDate, t: String(Date.now()) });
+            if (retryNo > 0) q.set('retry', '1');
+            const v = await fetchJson(`${API}/api/period?${q.toString()}`);
+            if (!alive) return;
+            if (v && v.ready && v.tradeDate === tradeDate) {
+              setState({ loading: false, data: v, error: '', done: v.total || 0, total: v.total || 0 });
+              return;
+            }
+            if (v && v.error) {
+              setState({ loading: false, data: null, error: v.error, done: v.done || 0, total: v.total || 0 });
+              return;
+            }
+            setState({ loading: true, data: null, error: '', done: v?.done || 0, total: v?.total || 0 });
+            timer = setTimeout(load, 800);
+          } catch (e) {
+            if (!alive) return;
+            failures++;
+            if (failures <= 2) timer = setTimeout(load, 1200);
+            else setState({ loading: false, data: null, error: e?.message || '加载失败', done: 0, total: 0 });
+          }
+        };
+        setState((old) => (
+          old.data && old.data.tradeDate === tradeDate
+            ? old
+            : { loading: true, data: null, error: '', done: 0, total: 0 }
+        ));
+        load();
+        return () => { alive = false; if (timer) clearTimeout(timer); };
+      }, [active, tradeDate, retryNo]);
+      return { ...state, retry: () => setRetryNo((n) => n + 1) };
     }
 
     function useElementSize() {
@@ -841,11 +940,11 @@ window.__ModuleLoader__.load({
     }
 
     const Tile = React.memo(function Tile(props) {
-      const { t, hot, onEnter, onLeave, onOpen } = props;
+      const { t, hot, onEnter, onLeave, onOpen, scale } = props;
       return h('div', {
         className: 'tile' + (hot ? ' hot' : ''),
         'data-code': t.code,
-        style: { left: t.x, top: t.y, width: t.w, height: t.h, background: colorFor(t.pct) },
+        style: { left: t.x, top: t.y, width: t.w, height: t.h, background: colorFor(t.pct, scale) },
         title: `${t.name} ${fmtPct(t.pct)}`,
         onMouseEnter: (e) => onEnter(t, e),
         onMouseLeave: onLeave,
@@ -953,7 +1052,8 @@ window.__ModuleLoader__.load({
     }
 
     function StockCard(props) {
-      const { code, snap, db, updateDb, pushToast, onKline, onOpenAlerts, onPeer, onCardEnter, onCardLeave } = props;
+      const { code, snap, period = 'day', db, updateDb, pushToast, onKline, onOpenAlerts, onPeer, onCardEnter, onCardLeave } = props;
+      const periodWord = period === 'week' ? '本周' : period === 'month' ? '本月' : '';
       const ref = useRef(null);
       const [pos, setPos] = useState(null);
       const s = snap.stocks.find((x) => x.code === code);
@@ -1044,8 +1144,12 @@ window.__ModuleLoader__.load({
           h('div', { className: 'name' }, s.name, h('span', { className: 'code' }, s.code)),
           h('div', { className: 'price-row' },
             h('span', { className: 'price ' + signCls(s.pct) }, fmtPrice(s.price)),
-            h('span', { className: 'chg ' + signCls(s.pct) }, fmtPct(s.pct)),
-            h('span', { className: 'chg ' + signCls(s.pct) }, s.price != null && s.prevClose != null ? fmtSigned(s.price - s.prevClose, 3) : '—'),
+            h('span', { className: 'chg ' + signCls(s.pct) }, (periodWord ? periodWord + ' ' : '') + fmtPct(s.pct)),
+            h('span', { className: 'chg ' + signCls(s.pct) },
+              s.price == null ? '—'
+                : period !== 'day'
+                  ? (s.pct == null ? '—' : fmtSigned(s.price - s.price / (1 + s.pct / 100), 3))
+                  : (s.prevClose != null ? fmtSigned(s.price - s.prevClose, 3) : '—')),
           ),
         ),
         h('div', { className: 'spark' },
@@ -1131,7 +1235,10 @@ window.__ModuleLoader__.load({
     }
 
     function MapView(props) {
-      const { snap, db, updateDb, inds, setInds, metric, pushToast, onKline, onOpenAlerts, locate, active = true, overlayOpen = false } = props;
+      const { snap, daySnap, period = 'day', periodState = null, db, updateDb, inds, setInds, metric, pushToast, onKline, onOpenAlerts, locate, active = true, overlayOpen = false } = props;
+      const periodWord = period === 'week' ? '本周' : period === 'month' ? '本月' : '';
+      const pctScale = period === 'week' ? 10 : period === 'month' ? 20 : 5;
+      const detailSnap = daySnap || snap;
       const [mapRef, size] = useElementSize();
       const [hover, setHover] = useState(null);
       const [detail, setDetail] = useState(null); // 点击个股后打开详情浮卡的股票代码
@@ -1150,7 +1257,7 @@ window.__ModuleLoader__.load({
         hideTimer.current = setTimeout(() => setHover(null), 200);
       };
 
-      const detailStock = detail && snap ? snap.stocks.find((s) => s.code === detail) : null;
+      const detailStock = detail && detailSnap ? detailSnap.stocks.find((s) => s.code === detail) : null;
 
       // 关闭浮卡后，鼠标停在原地时浏览器会补发一次 mouseenter，会让正下方不相干的股票弹出小卡；
       // 所以关闭时记下鼠标位置，直到鼠标真的移动（≥6px）之前不响应悬停。
@@ -1195,6 +1302,8 @@ window.__ModuleLoader__.load({
       const info = snap ? [
         h('span', { className: 'i', key: 'i' }, 'ⓘ'),
         h('span', { key: 'txt' },
+          periodWord ? h('span', { key: 'pd', className: 'pd-period' },
+            periodWord, periodState?.since ? `（${periodState.since.slice(5)} 收盘起）` : '', ' · ') : null,
           h('b', null, stats.universe), ' 只 A 股 · ',
           h('b', null, stats.sectorCount), ' 一级 / ', h('b', null, stats.industryCount), ' 二级 · ',
           '覆盖流通市值 ', h('b', null, stats.coverage == null ? '—' : (stats.coverage * 100).toFixed(1) + '%'), ' · ',
@@ -1211,12 +1320,12 @@ window.__ModuleLoader__.load({
         h('div', { id: 'info' },
           ...info,
           h('div', { id: 'legend' },
-            h('span', null, '-5%'),
+            h('span', null, `-${pctScale}%`),
             h('i', {
               className: 'track',
               style: { background: 'linear-gradient(90deg,rgb(50,204,90),rgb(43,150,80),rgb(66,67,85),rgb(199,62,67),rgb(246,52,56))' },
             }),
-            h('span', null, '+5%'),
+            h('span', null, `+${pctScale}%`),
           ),
         ),
         h('div', { id: 'map', ref: mapRef, onMouseLeave: scheduleHide, onMouseMove: onMapMove },
@@ -1250,7 +1359,7 @@ window.__ModuleLoader__.load({
                     h('div', { className: 'ind-body', style: { top: ind.subH } },
                       ind.tiles.map((t) => h(Tile, {
                         key: t.code, t, hot: (hover?.kind === 'stock' && hover.code === t.code) || detail === t.code,
-                        onEnter, onLeave, onOpen,
+                        onEnter, onLeave, onOpen, scale: pctScale,
                       })),
                     ),
                   );
@@ -1260,15 +1369,28 @@ window.__ModuleLoader__.load({
           }),
           hint ? h('div', { id: 'mapHint' }, hint) : null,
           layout.count ? null : h('div', { id: 'mapHint' }, !snap ? '加载快照…' : '没有可展示的股票'),
+          period !== 'day' && periodState && !periodState.ready ? h('div', { id: 'periodMask' },
+            h('div', { className: 'pm-card' },
+              periodState.error ? [
+                h('strong', { key: 't' }, `${periodWord}涨跌幅加载失败`),
+                h('div', { key: 'e', className: 'pm-sub' }, periodState.error),
+                h('button', { key: 'r', className: 'btn sm', onClick: periodState.retry }, '重试'),
+              ] : [
+                h('strong', { key: 't' }, `正在加载${periodWord}涨跌幅…`),
+                h('div', { key: 's', className: 'pm-sub' },
+                  periodState.total ? `${periodState.done} / ${periodState.total} 只` : '正在准备…'),
+              ],
+            ),
+          ) : null,
           detail && snap ? h(StockDetailCard, {
-            key: detail, code: detail, stock: detailStock, snap, db, updateDb, pushToast, onKline, onOpenAlerts,
+            key: detail, code: detail, stock: detailStock, snap: detailSnap, db, updateDb, pushToast, onKline, onOpenAlerts,
             onClose: closeDetail, blocked: overlayOpen,
           }) : null,
         ),
         hoveredStock && !detail ? h(StockCard, {
           key: hoveredStock.code,
           code: hoveredStock.code,
-          snap, db, updateDb, pushToast, onKline, onOpenAlerts,
+          snap, period, db, updateDb, pushToast, onKline, onOpenAlerts,
           onPeer: (c) => setHover({ kind: 'stock', code: c }),
           onCardEnter: clearHide,
           onCardLeave: scheduleHide,
@@ -1729,7 +1851,7 @@ window.__ModuleLoader__.load({
       return bars.filter((b) => keep.has(b.day));
     }
 
-    function WatchCard({ code, stock, active, onSelect, onRemove }) {
+    function WatchCard({ code, stock, active, onSelect, onRemove, dragProps }) {
       const k = useKline(stock?.symbol, 'day', 30);
       const closes = k.bars.slice(-30).map((b) => b.c);
       let spark = null;
@@ -1753,9 +1875,15 @@ window.__ModuleLoader__.load({
       const name = stock?.name || code;
       const pct = stock?.pct;
       const sub = `${codeMarket(stock)} ${code}${stock?.sw2 ? ` · ${stock.sw2}` : ''}`;
-      return h('div', { className: 'wl-card' + (active ? ' on' : ''), 'data-code': code },
+      return h('div', {
+        className: 'wl-card' + (active ? ' on' : '') + (dragProps?.marker ? ` wl-drop-${dragProps.marker}` : ''),
+        'data-code': code,
+        draggable: Boolean(dragProps),
+        onDragStart: dragProps?.onDragStart,
+        onDragEnd: dragProps?.onDragEnd,
+      },
         h('button', {
-          type: 'button', className: 'wl-card-main', title: name,
+          type: 'button', className: 'wl-card-main', title: `${name} · 按住拖动排序`,
           onClick: () => onSelect(code),
         },
           h('div', { className: 'wl-card-top' },
@@ -2018,6 +2146,10 @@ window.__ModuleLoader__.load({
       const [input, setInput] = useState('');
       const [err, setErr] = useState('');
       const byCode = useMemo(() => new Map((snap?.stocks || []).map((s) => [s.code, s])), [snap]);
+      const dragPreviewRef = useRef(null);
+      const dropCommitted = useRef(false);
+      const dragStateRef = useRef(null);
+      const [dragState, setDragState] = useState(null);
 
       useEffect(() => {
         if (sel && db.watch.includes(sel)) return;
@@ -2061,6 +2193,167 @@ window.__ModuleLoader__.load({
         updateDb((d) => ({ ...d, watch: d.watch.filter((c) => c !== code) }));
         pushToast('已移出自选', byCode.get(code)?.name || code);
       };
+
+      /* 自选排序：用浏览器原生 HTML5 拖拽，照搬 DSH 侧栏会话栏的交互——
+         拖起时是跟手的卡片副本，落到某张卡片上半/下半就在其前面/后面画
+         蓝色小箭头 + 2px 插入线；松手后把新顺序写回 db.watch（Host 持久化）。 */
+      const clearDragPreview = () => {
+        const image = dragPreviewRef.current;
+        dragPreviewRef.current = null;
+        if (image) image.remove();
+      };
+
+      const startDragPreview = (e, rowEl) => {
+        clearDragPreview();
+        const rect = rowEl.getBoundingClientRect();
+        const style = getComputedStyle(rowEl);
+        /* 复制下来的 font 简写会把行高固化成 18.85px；克隆里的 9.5px 小字
+           会因此继承错行高、把整张卡片撑高裁掉底部。把行高还原成无单位的
+           比例交给子元素自己算（和原卡片继承 1.45 时的结果一致）。 */
+        const lineHeight = parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+        const copy = rowEl.cloneNode(true);
+        copy.removeAttribute('data-code');
+        copy.tabIndex = -1;
+        for (const control of copy.querySelectorAll('button, a[href], input, select, textarea, [tabindex], [contenteditable]')) {
+          control.tabIndex = -1;
+        }
+        copy.style.color = style.color;
+        const image = document.createElement('div');
+        image.className = 'sf-app wl-drag-preview';
+        image.inert = true;
+        image.setAttribute('aria-hidden', 'true');
+        Object.assign(image.style, {
+          left: `${-rect.width}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          font: style.font,
+          lineHeight: Number.isFinite(lineHeight) && lineHeight > 0 ? String(lineHeight) : 'normal',
+          background: style.backgroundColor,
+        });
+        image.append(copy);
+        document.body.append(image);
+        dragPreviewRef.current = image;
+        try {
+          e.dataTransfer.setDragImage(image, e.clientX - rect.left, e.clientY - rect.top);
+        } catch {
+          image.remove();
+          dragPreviewRef.current = null;
+        }
+      };
+
+      const reorderWatch = (watch, code, over) => {
+        const from = watch.indexOf(code);
+        if (from < 0 || !over) return null;
+        const target = watch.indexOf(over.code);
+        if (target < 0 || target === from) return null;
+        const rest = watch.filter((c) => c !== code);
+        rest.splice(rest.indexOf(over.code) + (over.half === 'after' ? 1 : 0), 0, code);
+        return rest.every((c, i) => c === watch[i]) ? null : rest;
+      };
+
+      const commitWatchDrag = (activeDrag, over) => {
+        if (dropCommitted.current) return;
+        dropCommitted.current = true;
+        dragStateRef.current = null;
+        setDragState(null);
+        updateDb((d) => {
+          const next = reorderWatch(d.watch, activeDrag.code, over);
+          return next ? { ...d, watch: next } : d;
+        });
+      };
+
+      /* 落点只用指针坐标算，和 dragover 的 target 无关：
+         卡片上半 → 这张卡的 before；卡片下半 → 下一张卡的 before（最后一张才 after）。
+         卡间的 8px 缝归到下一张卡的 before，所以同一道插入槽永远只有一张卡、
+         只有一个 before 表示，不会再在上一张的 after / 下一张的 before 之间跳。 */
+      const dropTargetAt = (clientX, clientY) => {
+        const list = document.querySelector('#watchView .wl-list');
+        if (!list) return null;
+        const lr = list.getBoundingClientRect();
+        if (clientX < lr.left || clientX > lr.right || clientY < lr.top || clientY > lr.bottom) return null;
+        const cards = Array.from(list.querySelectorAll(':scope > .wl-card'));
+        for (const el of cards) {
+          const r = el.getBoundingClientRect();
+          if (clientY <= r.top + r.height / 2) return { code: el.dataset.code, half: 'before' };
+        }
+        if (cards.length) return { code: cards[cards.length - 1].dataset.code, half: 'after' };
+        return null;
+      };
+
+      const setDropTarget = (code, half) => {
+        setDragState((d) => {
+          if (!d) return d;
+          if (d.over && d.over.code === code && d.over.half === half) return d;
+          const next = { ...d, over: { code, half } };
+          dragStateRef.current = next;
+          return next;
+        });
+      };
+
+      const startCardDrag = (e, code) => {
+        dropCommitted.current = false;
+        e.dataTransfer.effectAllowed = 'copyMove';
+        e.dataTransfer.setData('application/x-dsh-stock-watch', code);
+        e.dataTransfer.setData('text/plain', code);
+        /* 拖起时先用同一套几何落点放好插入线，不等第一个 dragover。 */
+        const hit = dropTargetAt(e.clientX, e.clientY) || { code, half: 'after' };
+        const next = { code, over: hit };
+        dragStateRef.current = next;
+        setDragState(next);
+        startDragPreview(e, e.currentTarget);
+      };
+
+      const endCardDrag = () => {
+        clearDragPreview();
+        const activeDrag = dragStateRef.current;
+        if (!dropCommitted.current) {
+          if (activeDrag && activeDrag.over) commitWatchDrag(activeDrag, activeDrag.over);
+          else {
+            dragStateRef.current = null;
+            setDragState(null);
+          }
+        }
+        dropCommitted.current = false;
+      };
+
+      /* 整个文档都接住 dragover/drop：拖出列表再松开也会按最后的插入线落位（和 DSH 会话栏一致）。
+         dragover 的 target 在原生拖拽里并不可靠（可能在卡片子节点、列表缝里，甚至还是
+         起拖的源卡），所以这里完全不用 target/closest，直接用指针的 clientX/clientY
+         和各卡片的 rect 做几何判断；只要指针在列表范围内，就一定能算出 before/after。
+         卡片自己的 onDragOver/onDragEnter/onDrop 不再挂，落点只有一个来源。 */
+      const dragActive = dragState !== null;
+      useEffect(() => {
+        if (!dragActive) return undefined;
+        const acceptDrag = (ev) => {
+          ev.preventDefault();
+          if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+          const hit = dropTargetAt(ev.clientX, ev.clientY);
+          if (hit) setDropTarget(hit.code, hit.half);
+        };
+        const acceptDrop = (ev) => {
+          ev.preventDefault();
+          const activeDrag = dragStateRef.current;
+          if (!activeDrag) return;
+          const hit = dropTargetAt(ev.clientX, ev.clientY);
+          commitWatchDrag(activeDrag, hit || activeDrag.over);
+        };
+        document.addEventListener('dragover', acceptDrag);
+        document.addEventListener('drop', acceptDrop);
+        return () => {
+          document.removeEventListener('dragover', acceptDrag);
+          document.removeEventListener('drop', acceptDrop);
+        };
+      }, [dragActive]);
+
+      /* 兜底：拖拽结束时万一有卡片还留着插入线 class（Chrome 原生拖拽偶发），手动清掉 */
+      useEffect(() => {
+        if (dragState) return;
+        for (const el of document.querySelectorAll('#watchView .wl-card.wl-drop-before, #watchView .wl-card.wl-drop-after')) {
+          el.classList.remove('wl-drop-before', 'wl-drop-after');
+        }
+      }, [dragState]);
+
+      useEffect(() => () => { clearDragPreview(); }, []);
 
       const importMd = async (file) => {
         if (!file) return;
@@ -2111,7 +2404,7 @@ window.__ModuleLoader__.load({
               h('button', { className: 'wl-add-btn', type: 'submit' }, '添加'),
             ),
             err ? h('div', { className: 'wl-error' }, err) : null,
-            h('p', { className: 'wl-hint' }, `支持 A 股 6 位代码；逗号或空格分隔可一次添加多个，最多 ${MAX_WATCH} 只。自选保存在 Host，换窗口也一致。`),
+            h('p', { className: 'wl-hint' }, `支持 A 股 6 位代码；逗号或空格分隔可一次添加多个，最多 ${MAX_WATCH} 只。自选保存在 Host，换窗口也一致。按住卡片上下拖动可调整顺序，拖动时的蓝色插入线就是落点。`),
             h('div', { className: 'wl-imports' },
               h('label', { className: 'wl-link' }, '导入 .md',
                 h('input', {
@@ -2121,12 +2414,15 @@ window.__ModuleLoader__.load({
               ),
             ),
             h('div', { className: 'wl-list' },
-              db.watch.length
-                ? db.watch.map((c) => h(WatchCard, {
-                  key: c, code: c, stock: byCode.get(c), active: c === sel,
-                  onSelect: setSel, onRemove: remove,
-                }))
-                : null,
+              db.watch.map((c) => h(WatchCard, {
+                key: c, code: c, stock: byCode.get(c), active: c === sel,
+                onSelect: setSel, onRemove: remove,
+                dragProps: {
+                  marker: dragState && dragState.over && dragState.over.code === c ? dragState.over.half : null,
+                  onDragStart: (e) => startCardDrag(e, c),
+                  onDragEnd: endCardDrag,
+                },
+              })),
             ),
             db.watch.length ? null : h('div', { className: 'wl-empty' },
               h('strong', null, '还没有自选股'),
@@ -3095,6 +3391,28 @@ window.__ModuleLoader__.load({
 
       const byCode = useMemo(() => new Map((snap?.stocks || []).map((s) => [s.code, s])), [snap]);
 
+      const period = db.settings.period || 'day';
+      // 快照刚从随包种子回退时（generatedAt 很旧）先别按旧交易日建周/月基准，等实时快照到位
+      const snapFresh = snap && Date.now() - (Date.parse(snap.meta?.generatedAt || '') || 0) < 3600e3;
+      const periodTradeDate = snapFresh ? snap.meta.tradeDate : '';
+      const periodQuery = usePeriodData(period, periodTradeDate);
+      const periodReady = period === 'day'
+        || Boolean(periodQuery.data?.ready && periodQuery.data.tradeDate === snap?.meta?.tradeDate);
+      const mapSnap = useMemo(() => {
+        if (period === 'day' || !periodReady || !snap) return snap;
+        const bases = periodQuery.data?.[period]?.bases;
+        return (bases && buildPeriodView(snap, bases)) || snap;
+      }, [snap, period, periodReady, periodQuery.data]);
+      const periodState = period === 'day' ? null : {
+        ready: periodReady,
+        loading: periodQuery.loading,
+        error: periodQuery.error,
+        done: periodQuery.done,
+        total: periodQuery.total,
+        retry: periodQuery.retry,
+        since: periodQuery.data?.[period]?.since || '',
+      };
+
       useEffect(() => {
         if (!snap || indsInit.current) return;
         indsInit.current = true;
@@ -3237,9 +3555,14 @@ window.__ModuleLoader__.load({
               }, l)),
             ),
             h('div', { className: 'seg' },
-              h('button', { className: 'on' }, '今日'),
-              h('button', { disabled: true, title: '接日线后开放' }, '本周'),
-              h('button', { disabled: true, title: '接日线后开放' }, '本月'),
+              [['day', '今日'], ['week', '本周'], ['month', '本月']].map(([k, l]) => h('button', {
+                key: k,
+                className: period === k ? 'on' : '',
+                title: k === 'day' ? '今日涨跌幅' : k === 'week'
+                  ? '本周涨跌幅：自上周最后一个交易日收盘起'
+                  : '本月涨跌幅：自上个月最后一个交易日收盘起',
+                onClick: () => updateDb((d) => ({ ...d, settings: { ...d.settings, period: k } })),
+              }, l)),
             ),
             h('div', { className: 'ind-wrap' },
               h('button', {
@@ -3247,7 +3570,7 @@ window.__ModuleLoader__.load({
                 onClick: (e) => { e.stopPropagation(); setFilterOpen((v) => !v); },
               }, '行业 ', h('span', { className: 'n' }, `${indOn}/${indTotal}`), ' ▾'),
               filterOpen && snap ? h(IndustryPanel, {
-                snap, inds: inds || new Set(), setInds, onClose: () => setFilterOpen(false),
+                snap: mapSnap, inds: inds || new Set(), setInds, onClose: () => setFilterOpen(false),
               }) : null,
             ),
           ) : null,
@@ -3285,7 +3608,8 @@ window.__ModuleLoader__.load({
         ),
         h('div', { className: 'sf-view' + (tab === 'map' ? '' : ' hide') },
           h(MapView, {
-            snap, db, updateDb, inds, setInds,
+            snap: mapSnap, daySnap: snap, period, periodState,
+            db, updateDb, inds, setInds,
             metric: db.settings.metric,
             pushToast: push,
             onKline: setKlineCode,

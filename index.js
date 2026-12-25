@@ -5,6 +5,7 @@
  *   GET /plugins/stock-flick/api/snapshot   全市场快照（31 一级 / 131 二级 / 5581 只）
  *   GET /plugins/stock-flick/api/minute     分时（新浪 1 分钟，5 个交易日）
  *   GET /plugins/stock-flick/api/kline      K 线（腾讯前复权）
+ *   GET /plugins/stock-flick/api/period     本周 / 本月涨跌幅基准（前复权日线）
  *   GET /plugins/stock-flick/api/state      自选/持仓/流水/预警/收益曲线
  *   PUT /plugins/stock-flick/api/state      保存状态
  *   GET /plugins/stock-flick/api/health     自检
@@ -106,6 +107,12 @@ export function apply(ctx, config = {}) {
       u.searchParams.get('period') || 'day',
       u.searchParams.get('count') || 320,
     );
+    json(res, 200, value);
+  });
+
+  route('/api/period', async (req, res) => {
+    const u = url(req);
+    const value = await data.getPeriods({ retry: u.searchParams.get('retry') === '1' });
     json(res, 200, value);
   });
 
