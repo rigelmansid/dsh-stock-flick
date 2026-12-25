@@ -102,3 +102,11 @@
 - 选择：① 卡片不再挂 onDragEnter/onDragOver/onDrop，文档级 effect 是唯一的落点来源：`dropTargetAt(clientX, clientY)` 对列表内所有卡按中点判定，上半→该卡 before，下半→下一张卡 before（最后一张才 after）。同一槽只用下一张卡的 before 表示，不再产生 after/before 两套。② CSS 把插入线和箭头整体往缝隙里挪：gap=8px 的一半=4px。`wl-drop-before` 的线 top 从 -7→-11、箭头 top -5→-9；`wl-drop-after` 的线下 bottom -7→-11、箭头 bottom -5→-9。于是 before 与 after 的线中心都精确落在 `(上一张底 + 下一张顶)/2`。③ dragstart 的初始 over 也改成调用同一个 dropTargetAt；drop 仍用同一点算落点，end 用 dragStateRef 里最后的 over，Esc 的 dragend 也按最后落位（与 DSH 一致）。
 - 理由：让「同一道插入槽」在几何上只存在一个坐标；即使鼠标在上下半反复越界，线也只会在不同的槽之间移动，不会在同一个槽的两种表达之间抖。
 - 影响：src/watch.js 移除 overCardDrag/overListDrag/dropCardDrag 和卡片三件 drag prop；`dropTargetAt` 升到组件作用域供 startCardDrag 和 effect 共用；lib/app.css 的四个 marker 定位改到缝隙正中（comment 说明 8px gap）。验证：Electron 44.11.5 / desktop 全插件隔离实例重新启动加载 D-11（rev `ee3ce5b506e3`）后，实测 gap=8px、before marker 的 lineCenter 与 `(above.bottom+target.top)/2` 完全相等（diff 0），源卡下半 → 下一张 before（不再出现 after）；源卡 hover / 缝隙 hover / 缝中 drop 落位 / Esc / state 持久化均通过，console 0 异常。
+
+### D-12 desktop 的 stock flick 从本地 link 换成 npm 安装的 0.2.2（2026-12-25，用户决定）
+
+- 背景：用户说「将现在的 dsh 里面的 stock flick 换成从插件市场下载安装的 stock flick」。市场条目已经存在（awesome-dsh-plugin 的 PR #19670，2026-11-28 合并），但 desktop 档案的 `dsh-stock-flick` 仍是 `link:` 到本目录。
+- 选项：A 继续 link 本地目录 / B 从 profile 里移除 link，再用 plugin_manager 从 npm registry 安装 `dsh-stock-flick@0.2.2`
+- 选择：B。先 `plugin_manager remove_bundle dsh-stock-flick`，再 `install_bundle` target `dsh-stock-flick@0.2.2`（registry https://registry.npmjs.org/）；两次都 application applied。desktop 依赖写为 `"0.2.2"`，node_modules 里是包目录不是 symlink，`include:stock-flick` 的 `packageDir` 在 profile 的 node_modules 下且 fiberPhase active；真实 state.json 未动。lab 档案保持 link，方便继续开发。
+- 理由：用户要的是市场发布的版本；这样 desktop 不再跟随工作区改动。市场页 / dshmarket 本地快照仍显示 0.2.1（12-24 扫描），它指向的 npm 包 latest 已是 0.2.2，所以直接按版本号装 0.2.2。
+- 影响：以后改工作区代码只影响 lab；要更新 desktop 得重新发 npm 版并在插件页更新（或在 plugin_manager 里重新安装）。`~/.dsh/profiles/desktop/.plugin-manager/logs/operation-*` 有本次 remove/install 日志。

@@ -4,13 +4,13 @@
 
 ## Handoff
 
-Updated: 2026-12-25 14:43
-- Task: 用户说「重新发布npm」；0.2.2 已发布到 npm 并校验完成。
-- Done: 重新发起 npm web 登录（`npm login --userconfig temp/npm-publish/npmrc`）；用户在终端用 OTP/安全密钥完成 `npm publish --access public`。registry 06:41:16Z 收录 dsh-stock-flick@0.2.2，`latest`=0.2.2、dist.shasum `d90fe53fc33c01ce615ebb5844e3dec0d7da97b2` 与本地 dry-run 相同，dist.integrity 也一致；下载 tarball 解包 24 个文件与工作区逐字节相同；隔离目录 `npm install dsh-stock-flick@0.2.2` 成功。
-- Decisions: D-11（此前 D-5/D-8~D-10 均在）；本轮无新决策。
-- Install: desktop / lab 两个 profile 目前都是 link 本目录（0.2.2 代码），不是 npm 版本；本轮没有动 profile。0.2.2 的 GitHub commit 61052c7 + tag v0.2.2 已推送。
+Updated: 2026-12-25 14:51
+- Task: 用户要求把 DSH desktop 里的 stock flick 从本地 link 换成从插件市场（npm）安装的版本；0.2.2 已发布并校验完成。
+- Done: 0.2.2 发布信息保持上一条（npm latest 0.2.2，shasum `d90fe53fc33c01ce615ebb5844e3dec0d7da97b2`，tarball 24 文件一致，隔离安装成功）。随后用 plugin_manager 对 desktop：先 `remove_bundle dsh-stock-flick`（application applied）→ `install_bundle dsh-stock-flick@0.2.2`（registry npmjs，application applied，version 0.2.2）。验证：desktop/package.json 依赖从 link 变为 `"0.2.2"`；`node_modules/dsh-stock-flick` 是真实目录（非 symlink），版本 0.2.2；Config.listConfigs 的 `include:stock-flick` packageDir 指向 profile 的 node_modules；list_plugins 的 `include:stock-flick` enabled:true、fiberPhase:active。市场：awesome-dsh-plugin 条目已存在（PR #19670 于 2026-11-28 合并）；市场页 / 本地 dshmarket 快照仍显示 v0.2.1（12-24 扫描），0.2.2 刚上 npm，索引还没刷新。
+- Decisions: D-12（本轮：desktop 改 npm 安装 0.2.2，lab 仍 link 本目录）；此前 D-5/D-8~D-11 均在。
+- Install: desktop 档案 = npm 安装的 dsh-stock-flick@0.2.2（plugin_manager 安装），不再 link；lab 仍 link 本目录。0.2.2 的 GitHub commit 61052c7 + tag v0.2.2 已推送。
 - Waiting on user: 无。
-- Next: PUBLISH.md 的发布后验证（lab-npm 新装、云图/自选/持仓）还没做；0.2.1→0.2.2 更新不用重发。`~/.npmrc` 仍是失效的旧 token，这次的新 token 在 `temp/npm-publish/npmrc`（私密，不能入库）；要普通终端 `npm` 可用，需让用户重新登录或换用那个 userconfig。
+- Next: 在真实 DSH 窗口里点一下 stock flick（刷新/重启后）确认云图/自选/持仓；PUBLISH.md 的 lab-npm 新装复验还没做。`~/.npmrc` 仍是失效的旧 token，这次的新 token 在 `temp/npm-publish/npmrc`（私密，不能入库）；要普通终端 `npm` 可用，需让用户重新登录或换用那个 userconfig。市场页版本号要等其索引刷新才会显示 0.2.2。
 - Don't repeat: 不要再发 0.2.2；不要动 `PUBLISH.md`；给用户的命令不带行尾注释（坑 3）；不再使用 P020_Stocks/dsh-stock-flick 旧路径；改 link 插件 client.js 后不能只说「刷新页面」——DSH Electron 的 Host 不会因 reload 重新扫 bundle；不要再同时保留卡片级和 document 级两套落点判定；不要在聊天里要验证码或 token；`npm view` 旧缓存会短暂显示 latest 0.2.1，用新 cache 或直接看 registry。
 - 备注：真实 `~/.dsh/dsh-stock-flick/state.json` 未被测试改动（测试都隔离 HOME）；真实顺序仍是 688825,600584,688981,002156,688012,688126,688820,601138,000977,002475,603259（updatedAt 05:48:27Z）。npm 发布细节见坑 8。
 
@@ -32,11 +32,12 @@ Updated: 2026-12-25 14:43
 `client.js` 由 `src/*.js` 和 `lib/app.css` 构建而来，不手改。构建与检查命令见 README 的“开发”一节。
 
 **发布**：路径是 npm 包 → GitHub 仓库 → awesome-dsh-plugin PR，清单见 [PUBLISH.md](../PUBLISH.md)。
-已知限制见 [README.md](../README.md) 的“已知限制”一节。DSH 里 `lab` 和 `desktop` 档案目前都 link 到本目录（npm 上最新是 0.2.2）。
+已知限制见 [README.md](../README.md) 的“已知限制”一节。DSH 里 `lab` 档案 link 到本目录，
+`desktop` 档案已改为 npm 安装的 0.2.2（2026-12-25）；npm 上最新是 0.2.2。
 
 ## 待办
 
-- [ ] 把 `desktop` 档案（link 本目录 0.2.2）在 DSH 里实际点一遍（刷新/重启后），确认云图、自选、持仓；`PUBLISH.md` 的发布后验证（lab-npm）也还没做
+- [ ] 把 `desktop` 档案（npm 安装的 0.2.2）在 DSH 里实际点一遍（刷新/重启后），确认云图、自选、持仓；`PUBLISH.md` 的发布后验证（lab-npm）也还没做
 - [ ] 解决 坑 6：腾讯前复权 K 线接口返回 501，K 线与量化研判本轮未复验
 - [ ] 解决 坑 5：让 agent 的 shell 也能推送 GitHub（代理或 SSH 密钥）；用户没要求，暂由用户在自己的终端推送
 - [ ] 重点：……（还没决定做不做、又不想忘的事；`/pickup` 每次全部列出）
