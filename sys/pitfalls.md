@@ -69,3 +69,10 @@
 - 修法：未解决。需要用户本人在本机终端完成 `npm login`（或用带 OTP 的终端），再看 `npm whoami`；agent 之后才能 `npm publish --access public`。不要再在聊天里传验证码/token，也不要反复发起 web login。
 - 备注：0.2.2 的本地 commit（61052c7）和 tag v0.2.2 已经推到 GitHub，但 npm 上仍是 0.2.1；在完成 npm 登录前不要宣称已发布，也不要重发 0.2.1。GitHub 推送本轮成功（坑 5 的阻塞这次没出现）。
 - 后续（已解决 2026-12-25）：重新 `npm login --auth-type=web`，用 `--userconfig "$PWD/temp/npm-publish/npmrc"`（并把 `--cache` / `--logs-dir` 指到 temp）避开写 `~/.npmrc` 的 EPERM；登录页约 5 分钟不操作就过期（`/-/v1/done` 从 202 变 404，npm 退回 couch 问 Username）。登录成功后 `npm whoami` 是 rigelmansid。`npm publish --access public` 仍报 EOTP，由用户在自己的终端执行 `NPM_CONFIG_USERCONFIG="$PWD/temp/npm-publish/npmrc" npm publish --access public`、按页面提示完成 OTP/安全密钥；npm 日志 `~/.npm/_logs/2026-12-25T06_39_31_135Z-debug-0.log` 显示 401 → web auth → PUT 202，06:41:16Z registry 出现 0.2.2。`temp/npm-publish/npmrc` 是新 token，绝不能入库/外传；`~/.npmrc` 里还是失效的旧 token。
+
+### 坑 9 市场重装后激活报旧路径 ENOENT（2026-12-25，已解决 2026-12-25）
+
+- 现象：从 dsh-market 装 dsh-stock-flick@0.2.2，pnpm 成功，但激活报 `stock-flick (dsh-stock-flick): failed to import: Error: ENOENT: no such file or directory, open '$HOME/Desktop/VBCD/P027_dsh stock flick/index.js'`，然后 manifest 被回滚。改用 plugin_manager 装 0.2.2 也一样。
+- 原因：目录早前叫 `P027_dsh stock flick`（带空格），desktop profile 的 `link:` 安装让当时起就一直没重启的 DSH Node 进程把 `dsh-stock-flick` 的 ESM 解析结果缓存成了旧路径。目录改名、换 npm 安装之后 Node 仍返回旧 URL，于是 ENOENT。新起 Node 进程从同一 profile 解析正常（`import.meta.resolve` 得到 profile 下的 node_modules/dsh-stock-flick/index.js）。
+- 修法：先 plugin_manager `install_bundle dsh-stock-flick@0.2.2` 把包装上；再把旧路径做成指向当前目录的兼容符号链接 `ln -s "$HOME/Desktop/VBCD/P027_dsh-stock-flick" "$HOME/Desktop/VBCD/P027_dsh stock flick"`；然后 `plugin_manager set_plugin include:stock-flick enabled=true` 让 Loader 重试导入 → fiberPhase active，侧栏出现 stock flick，点开云图正常（5581 只 A 股，31 一级 / 131 二级）。
+- 启示：link 插件的目录改名后，正在跑的 DSH 进程里 Node 的 ESM 解析缓存不会失效（结果按 specifier+parentURL 缓存）。要么重启 DSH，要么用旧路径 symlink 兜底。下次重启后旧路径 symlink 可以删掉。

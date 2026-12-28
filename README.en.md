@@ -14,7 +14,7 @@ A DSH plugin that opens from the sidebar: **industry heatmap + watchlist + portf
 
 ## Install
 
-Requires **DSH ≥ 0.3.0-rc.2**.
+Requires **DSH ≥ 0.4.0-rc.1**.
 
 ```bash
 dsh plugin --profile web add dsh-stock-flick
@@ -34,7 +34,7 @@ State lives in `~/.dsh/dsh-stock-flick/state.json`. No account or API key is nee
 
 ## Compatibility
 
-Verified on 2026-12-25 with macOS and DSH 0.3.0-rc.5 (desktop profile): week/month heatmap views and their baseline cache, and watchlist drag ordering (the insertion line centered in the gap between cards, persisted after drop). Verified on 2026-12-15 with macOS and DSH 0.3.0-rc.2 (plugin load, sidebar entry, 31/131/5581 heatmap, adding 600519 to the watchlist with its intraday chart, recording a portfolio trade, 15-second intraday refresh, state persistence, and the map detail card). The earlier 0.2.0 release was verified on 2026-11-27 with DSH 0.2.2-rc.5. K-line data was not re-verified on 2026-12-15 because Tencent's endpoint returned HTTP 501 (WAF); Windows is untested. Not investment advice.
+Verified on 2026-12-28 with macOS and DSH 0.4.0-rc.1 (desktop profile): plugin activation, sidebar and main-panel slot registration, and isolated Host route checks for health, the bundled snapshot, the stylesheet, and state read/write (without touching real user state). The 0.4 interface was not clicked through in this pass. Verified on 2026-12-25 with macOS and DSH 0.3.0-rc.5 (desktop profile): week/month heatmap views and their baseline cache, and watchlist drag ordering (the insertion line centered in the gap between cards, persisted after drop). Verified on 2026-12-15 with macOS and DSH 0.3.0-rc.2 (plugin load, sidebar entry, 31/131/5581 heatmap, adding 600519 to the watchlist with its intraday chart, recording a portfolio trade, 15-second intraday refresh, state persistence, and the map detail card). The earlier 0.2.0 release was verified on 2026-11-27 with DSH 0.2.2-rc.5. K-line data was not re-verified on 2026-12-15 because Tencent's endpoint returned HTTP 501 (WAF); Windows is untested. Not investment advice.
 
 ## Development
 

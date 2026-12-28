@@ -4,6 +4,13 @@
 
 ## Handoff
 
+Updated: 2026-12-28
+- Task: DSH desktop 更新到 0.4.0-rc.1 后，适配并更新本工作区的 stock flick 插件。
+- Done: 插件 0.2.3 的 `engines.dsh` 从 `^0.3.0-rc.2` 改为 `^0.4.0-rc.1`；重新构建并通过 `npm run check` 与 Host 侧语法检查。核对 0.3.0-rc.2 → 0.4.0-rc.1 升级指南，未发现插件使用的接口被变更。desktop 档案先从 npm 版 0.2.2 移除，再用 `plugin_manager install_bundle` 安装当前工作区绝对路径，现为 `link:$HOME/Desktop/VBCD/P027_dsh-stock-flick` 的 0.2.3，`application: applied`。验证：`include:stock-flick` enabled/active；Client `sidebar.panellist` 的 `stock-flick` 与 `main` 的 `stock-flick` active；隔离数据目录下调用 Host 路由 health、snapshot（5581 只 / 131 二级）、app.css、state 读写全部通过。桌面 CUA 授权超时，未在界面内实际点开复验。
+- Decisions: 采用工作区 link 安装以便继续迭代；不改 PUBLISH.md；未发布 npm / 未推送 GitHub。
+- Next: 如需让其他机器或插件市场用上 0.4 适配版，发布 0.2.3（npm publish + git tag/push）；发布前在真实界面点开 stock flick 复验云图/自选/持仓。
+- Don't repeat: 不要重发 0.2.2；不要把 `npm view` 的 0.2.2 当成 0.4 适配版。
+
 Updated: 2026-12-25 14:51
 - Task: 用户要求把 DSH desktop 里的 stock flick 从本地 link 换成从插件市场（npm）安装的版本；0.2.2 已发布并校验完成。
 - Done: 0.2.2 发布信息保持上一条（npm latest 0.2.2，shasum `d90fe53fc33c01ce615ebb5844e3dec0d7da97b2`，tarball 24 文件一致，隔离安装成功）。随后用 plugin_manager 对 desktop：先 `remove_bundle dsh-stock-flick`（application applied）→ `install_bundle dsh-stock-flick@0.2.2`（registry npmjs，application applied，version 0.2.2）。验证：desktop/package.json 依赖从 link 变为 `"0.2.2"`；`node_modules/dsh-stock-flick` 是真实目录（非 symlink），版本 0.2.2；Config.listConfigs 的 `include:stock-flick` packageDir 指向 profile 的 node_modules；list_plugins 的 `include:stock-flick` enabled:true、fiberPhase:active。市场：awesome-dsh-plugin 条目已存在（PR #19670 于 2026-11-28 合并）；市场页 / 本地 dshmarket 快照仍显示 v0.2.1（12-24 扫描），0.2.2 刚上 npm，索引还没刷新。
@@ -14,13 +21,19 @@ Updated: 2026-12-25 14:51
 - Don't repeat: 不要再发 0.2.2；不要动 `PUBLISH.md`；给用户的命令不带行尾注释（坑 3）；不再使用 P020_Stocks/dsh-stock-flick 旧路径；改 link 插件 client.js 后不能只说「刷新页面」——DSH Electron 的 Host 不会因 reload 重新扫 bundle；不要再同时保留卡片级和 document 级两套落点判定；不要在聊天里要验证码或 token；`npm view` 旧缓存会短暂显示 latest 0.2.1，用新 cache 或直接看 registry。
 - 备注：真实 `~/.dsh/dsh-stock-flick/state.json` 未被测试改动（测试都隔离 HOME）；真实顺序仍是 688825,600584,688981,002156,688012,688126,688820,601138,000977,002475,603259（updatedAt 05:48:27Z）。npm 发布细节见坑 8。
 
+## Handoff 补记 2026-12-25 22:55
+
+- 22:39 用户从市场重装 dsh-stock-flick 报旧路径 ENOENT（坑 9）。已用 plugin_manager 装回 0.2.2，并把旧路径 `P027_dsh stock flick` 做成指向本目录的兼容符号链接；`plugin_manager set_plugin include:stock-flick enabled=true` 重试后已 active。侧栏 stock flick 已点开，云图正常（5581 只 A 股，31 一级 / 131 二级）。
+- 上面 Next 的「在真实 DSH 窗口里点一下 stock flick」这次做了（云图画面正常）。
+- 待办：下次重启 DSH 后可以删掉旧路径兼容 symlink（`rm "$HOME/Desktop/VBCD/P027_dsh stock flick"`）——要先重启再用新进程，旧进程还靠它。
+
 
 ## 项目概况
 
 **是什么**：DeepSeek Harness（DSH）插件，A 股工作台，包含行业云图、自选盯盘、持仓与流水管理、
 价格预警。npm 包名 `dsh-stock-flick`，MIT 许可。
 
-**给谁用**：在 DSH ≥ 0.3.0-rc.2 里看 A 股行情的个人用户。
+**给谁用**：在 DSH ≥ 0.4.0-rc.1 里看 A 股行情的个人用户。
 
 **目标**：打开左侧栏即可看全市场行业云图（申万 31 个一级、131 个二级、5581 只个股），并在同一处
 管理自选和持仓。不需要账号或 API key；状态只写本机 `~/.dsh/dsh-stock-flick/`。
@@ -33,7 +46,7 @@ Updated: 2026-12-25 14:51
 
 **发布**：路径是 npm 包 → GitHub 仓库 → awesome-dsh-plugin PR，清单见 [PUBLISH.md](../PUBLISH.md)。
 已知限制见 [README.md](../README.md) 的“已知限制”一节。DSH 里 `lab` 档案 link 到本目录，
-`desktop` 档案已改为 npm 安装的 0.2.2（2026-12-25）；npm 上最新是 0.2.2。
+`desktop` 档案现为工作区 link 安装的 0.2.3（2026-12-28，DSH 0.4.0-rc.1 适配版）；npm 上最新仍是 0.2.2，0.2.3 尚未发布。
 
 ## 待办
 
