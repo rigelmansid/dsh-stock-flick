@@ -6,10 +6,10 @@
 
 Updated: 2026-12-28
 - Task: DSH desktop 更新到 0.4.0-rc.1 后，适配并更新本工作区的 stock flick 插件。
-- Done: 插件 0.2.3 的 `engines.dsh` 从 `^0.3.0-rc.2` 改为 `^0.4.0-rc.1`；重新构建并通过 `npm run check` 与 Host 侧语法检查。核对 0.3.0-rc.2 → 0.4.0-rc.1 升级指南，未发现插件使用的接口被变更。desktop 档案先从 npm 版 0.2.2 移除，再用 `plugin_manager install_bundle` 安装当前工作区绝对路径，现为 `link:$HOME/Desktop/VBCD/P027_dsh-stock-flick` 的 0.2.3，`application: applied`。验证：`include:stock-flick` enabled/active；Client `sidebar.panellist` 的 `stock-flick` 与 `main` 的 `stock-flick` active；隔离数据目录下调用 Host 路由 health、snapshot（5581 只 / 131 二级）、app.css、state 读写全部通过。桌面 CUA 授权超时，未在界面内实际点开复验。
-- Decisions: 采用工作区 link 安装以便继续迭代；不改 PUBLISH.md；未发布 npm / 未推送 GitHub。
-- Next: 如需让其他机器或插件市场用上 0.4 适配版，发布 0.2.3（npm publish + git tag/push）；发布前在真实界面点开 stock flick 复验云图/自选/持仓。
-- Don't repeat: 不要重发 0.2.2；不要把 `npm view` 的 0.2.2 当成 0.4 适配版。
+- Done: 插件 0.2.3 的 `engines.dsh` 从 `^0.3.0-rc.2` 改为 `^0.4.0-rc.1`；重新构建并通过 `npm run check` 与 Host 侧语法检查。核对 0.3.0-rc.2 → 0.4.0-rc.1 升级指南，未发现插件使用的接口被变更。desktop 档案先从 npm 版 0.2.2 移除，再用 `plugin_manager install_bundle` 安装当前工作区绝对路径，现为 `link:$HOME/Desktop/VBCD/P027_dsh-stock-flick` 的 0.2.3，`application: applied`。验证：`include:stock-flick` enabled/active；Client `sidebar.panellist` 的 `stock-flick` 与 `main` 的 `stock-flick` active；隔离数据目录下调用 Host 路由 health、snapshot（5581 只 / 131 二级）、app.css、state 读写全部通过。桌面 CUA 授权超时，未在界面内实际点开复验。发布完成：本地 commit `77c1d54` + annotated tag `v0.2.3`；直连 github.com 超时，改用 `gh api` Git Data API 上传同样的 blob/tree/commit/tag 并更新远端 main 与 tag，远端 SHA 与本地一致。npm 旧 token 返回 401，刷新 web 登录后发布仍因账号 `tfa.mode=auth-and-writes` 被要求二次验证；在 TTY 中走 npm 的 Web 认证（安全密钥/Passkey）后 `npm publish --access public` 成功。registry latest=0.2.3、shasum `a8dd7fbaa99a26a2f058b0e356cc95a0f75805c6`，线上 tarball 24 个文件且 shasum 与本地一致。
+- Decisions: 采用工作区 link 安装以便继续迭代；不改 PUBLISH.md；已发布 npm 0.2.3 并推送 GitHub；插件市场由 awesome-dsh-plugin 的 build-site 工作流重新生成 `dsh-plugin-catalog`，当前 token 对该仓库只有读权限，不能手动触发。
+- Next: 等 awesome-dsh-plugin 的 nightly `build-site`（cron `02:23 UTC`）刷新 `dsh-plugin-catalog`；若仍显示 0.2.2，需维护者触发 workflow_dispatch 或等下一轮 nightly。发布后仍需在真实界面点开 stock flick 复验云图/自选/持仓。
+- Don't repeat: 不要重发 0.2.3；旧 npm token 已失效；npm 发布需要 TTY 走 web 二次验证，不要只加 `--otp`；直连 git 推送超时时用 GitHub API，不要反复重试。
 
 Updated: 2026-12-25 14:51
 - Task: 用户要求把 DSH desktop 里的 stock flick 从本地 link 换成从插件市场（npm）安装的版本；0.2.2 已发布并校验完成。
@@ -46,11 +46,11 @@ Updated: 2026-12-25 14:51
 
 **发布**：路径是 npm 包 → GitHub 仓库 → awesome-dsh-plugin PR，清单见 [PUBLISH.md](../PUBLISH.md)。
 已知限制见 [README.md](../README.md) 的“已知限制”一节。DSH 里 `lab` 档案 link 到本目录，
-`desktop` 档案现为工作区 link 安装的 0.2.3（2026-12-28，DSH 0.4.0-rc.1 适配版）；npm 上最新仍是 0.2.2，0.2.3 尚未发布。
+`desktop` 档案现为工作区 link 安装的 0.2.3（2026-12-28，DSH 0.4.0-rc.1 适配版）；npm 上最新是 0.2.3（2026-12-28 发布）。
 
 ## 待办
 
-- [ ] 把 `desktop` 档案（npm 安装的 0.2.2）在 DSH 里实际点一遍（刷新/重启后），确认云图、自选、持仓；`PUBLISH.md` 的发布后验证（lab-npm）也还没做
+- [ ] 把 `desktop` 档案（工作区 link 的 0.2.3）在 DSH 界面里实际点一遍（刷新/重启后），确认云图、自选、持仓；`PUBLISH.md` 的发布后验证（lab-npm）也还没做
 - [ ] 解决 坑 6：腾讯前复权 K 线接口返回 501，K 线与量化研判本轮未复验
 - [ ] 解决 坑 5：让 agent 的 shell 也能推送 GitHub（代理或 SSH 密钥）；用户没要求，暂由用户在自己的终端推送
 - [ ] 重点：……（还没决定做不做、又不想忘的事；`/pickup` 每次全部列出）
