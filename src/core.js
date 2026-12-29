@@ -15,6 +15,13 @@
     const fmtMoney = (v) => {
       if (v == null) return '—';
       const a = Math.abs(v);
+      if (isEnglish()) {
+        if (a >= 1e12) return (v / 1e12).toFixed(2) + 'T';
+        if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B';
+        if (a >= 1e6) return (v / 1e6).toFixed(1) + 'M';
+        if (a >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+        return v.toFixed(0);
+      }
       if (a >= 1e12) return (v / 1e12).toFixed(2) + '万亿';
       if (a >= 1e8) return (v / 1e8).toFixed(2) + '亿';
       if (a >= 1e4) return (v / 1e4).toFixed(1) + '万';
@@ -30,6 +37,11 @@
     const fmtVolHands = (v) => {
       if (v == null) return '—';
       const a = Math.abs(v);
+      if (isEnglish()) {
+        if (a >= 1e8) return (v / 1e8).toFixed(2) + 'M lots';
+        if (a >= 1e4) return (v / 1e4).toFixed(2) + 'K lots';
+        return Math.round(v) + ' lots';
+      }
       if (a >= 1e8) return (v / 1e8).toFixed(2) + '亿手';
       if (a >= 1e4) return (v / 1e4).toFixed(2) + '万手';
       return Math.round(v) + '手';
@@ -451,7 +463,10 @@
 
     const MAX_WATCH = 20;
     function defaultDb() {
-      return { watch: [], holdings: [], trades: [], alerts: [], alertLog: [], equity: [], settings: { metric: 'nmc', period: 'day' } };
+      return {
+        watch: [], holdings: [], trades: [], alerts: [], alertLog: [], equity: [],
+        settings: { metric: 'nmc', period: 'day', theme: 'system', lang: 'zh-Hans' },
+      };
     }
 
     function normalizeDb(raw) {
@@ -545,6 +560,10 @@
       if (metric === 'nmc' || metric === 'mktcap' || metric === 'amount') s.settings.metric = metric;
       const period = raw.settings?.period;
       if (period === 'day' || period === 'week' || period === 'month') s.settings.period = period;
+      const theme = raw.settings?.theme;
+      if (theme === 'system' || theme === 'light' || theme === 'dark') s.settings.theme = theme;
+      const lang = raw.settings?.lang;
+      if (lang === 'zh-Hans' || lang === 'zh-Hant' || lang === 'en') s.settings.lang = lang;
       return s;
     }
 

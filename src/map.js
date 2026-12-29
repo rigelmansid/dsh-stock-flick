@@ -91,9 +91,9 @@
     }
 
     const Tile = React.memo(function Tile(props) {
-      const { t, hot, onEnter, onLeave, onOpen, scale } = props;
+      const { t, hot, located, onEnter, onLeave, onOpen, scale } = props;
       return h('div', {
-        className: 'tile' + (hot ? ' hot' : ''),
+        className: 'tile' + (hot ? ' hot' : '') + (located ? ' loc' : ''),
         'data-code': t.code,
         style: { left: t.x, top: t.y, width: t.w, height: t.h, background: colorFor(t.pct, scale) },
         title: `${t.name} ${fmtPct(t.pct)}`,
@@ -386,7 +386,7 @@
     }
 
     function MapView(props) {
-      const { snap, daySnap, period = 'day', periodState = null, db, updateDb, inds, setInds, metric, pushToast, onKline, onOpenAlerts, locate, active = true, overlayOpen = false } = props;
+      const { snap, daySnap, period = 'day', periodState = null, db, updateDb, inds, setInds, metric, pushToast, onKline, onOpenAlerts, locate, onLocate, active = true, overlayOpen = false } = props;
       const periodWord = period === 'week' ? '本周' : period === 'month' ? '本月' : '';
       const pctScale = period === 'week' ? 10 : period === 'month' ? 20 : 5;
       const detailSnap = daySnap || snap;
@@ -394,7 +394,11 @@
       const [hover, setHover] = useState(null);
       const [detail, setDetail] = useState(null); // 点击个股后打开详情浮卡的股票代码
       const [hint, setHint] = useState('');
+      const [search, setSearch] = useState('');
+      const [searchPicked, setSearchPicked] = useState('');
       const hideTimer = useRef(null);
+      const watchSet = useMemo(() => new Set(db.watch), [db.watch]);
+      const pickedStock = searchPicked ? (snap?.stocks || []).find((s) => s.code === searchPicked) : null;
 
       const layout = useMemo(() => buildMapLayout(snap, inds, metric, size.w, size.h), [snap, inds, metric, size.w, size.h]);
 
@@ -440,9 +444,26 @@
       useEffect(() => {
         if (!locate || lastLocate.current === locate || !layout.count) return;
         const t = layout.sectors.flatMap((x) => x.industries).flatMap((x) => x.tiles).find((x) => x.code === locate.code);
-        if (t) setHover({ kind: 'stock', code: t.code });
+        if (!t) return;
+        clearHide();
+        setHover({ kind: 'stock', code: t.code });
         lastLocate.current = locate;
       }, [locate, layout]);
+
+      const onSearchQuery = (text) => {
+        setSearch(text);
+        setSearchPicked('');
+      };
+      const onSearchPick = (st) => {
+        setSearch(`${st.name} ${st.code}`);
+        setSearchPicked(st.code);
+        if (inds && !inds.has(st.sw2)) {
+          const next = new Set(inds);
+          next.add(st.sw2);
+          setInds(next);
+        }
+        if (onLocate) onLocate(st.code);
+      };
 
       useEffect(() => {
         if (!layout.count && inds && inds.size) setHint('当前行业筛选下没有可展示的股票');
@@ -452,7 +473,7 @@
       const stats = snap?.meta || {};
       const info = snap ? [
         h('span', { className: 'i', key: 'i' }, 'ⓘ'),
-        h('span', { key: 'txt' },
+        h('span', { key: 'txt', id: 'infoText' },
           periodWord ? h('span', { key: 'pd', className: 'pd-period' },
             periodWord, periodState?.since ? `（${periodState.since.slice(5)} 收盘起）` : '', ' · ') : null,
           h('b', null, stats.universe), ' 只 A 股 · ',
@@ -470,13 +491,28 @@
       return h('main', { id: 'mapView' },
         h('div', { id: 'info' },
           ...info,
-          h('div', { id: 'legend' },
-            h('span', null, `-${pctScale}%`),
-            h('i', {
-              className: 'track',
-              style: { background: 'linear-gradient(90deg,rgb(50,204,90),rgb(43,150,80),rgb(66,67,85),rgb(199,62,67),rgb(246,52,56))' },
-            }),
-            h('span', null, `+${pctScale}%`),
+          h('div', { id: 'infoRight' },
+            snap ? h('div', { className: 'map-search' },
+              h('span', { className: 'map-search-icon', 'aria-hidden': true },
+                h('svg', { viewBox: '0 0 24 24', width: 12, height: 12, fill: 'none', stroke: 'currentColor', strokeWidth: 2 },
+                  h('circle', { cx: 11, cy: 11, r: 7 }),
+                  h('path', { d: 'M20 20l-3.6-3.6' }),
+                ),
+              ),
+              h(StockPicker, {
+                inputId: 'mapStockSearch', stocks: snap?.stocks, query: search, selected: pickedStock, held: watchSet,
+                onQuery: onSearchQuery, onPick: onSearchPick,
+                placeholder: '搜索股票名称或代码', tagLabel: '已自选',
+              }),
+            ) : null,
+            h('div', { id: 'legend' },
+              h('span', null, `-${pctScale}%`),
+              h('i', {
+                className: 'track',
+                style: { background: 'linear-gradient(90deg,rgb(50,204,90),rgb(43,150,80),rgb(66,67,85),rgb(199,62,67),rgb(246,52,56))' },
+              }),
+              h('span', null, `+${pctScale}%`),
+            ),
           ),
         ),
         h('div', { id: 'map', ref: mapRef, onMouseLeave: scheduleHide, onMouseMove: onMapMove },
@@ -510,6 +546,7 @@
                     h('div', { className: 'ind-body', style: { top: ind.subH } },
                       ind.tiles.map((t) => h(Tile, {
                         key: t.code, t, hot: (hover?.kind === 'stock' && hover.code === t.code) || detail === t.code,
+                        located: locate?.code === t.code,
                         onEnter, onLeave, onOpen, scale: pctScale,
                       })),
                     ),

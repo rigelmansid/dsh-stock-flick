@@ -133,7 +133,7 @@
     }
 
     /* 股票输入框：可输入名称（部分即可）或代码，下拉里点选或 ↑↓ + 回车选择 */
-    function StockPicker({ stocks, query, selected, held, onQuery, onPick, placeholder, autoFocus, inputId }) {
+    function StockPicker({ stocks, query, selected, held, onQuery, onPick, placeholder, autoFocus, inputId, tagLabel = '持仓' }) {
       const [open, setOpen] = useState(false);
       const [active, setActive] = useState(0);
       const [composing, setComposing] = useState(false); // 中文输入法拼音还没上屏时不搜索、不拦回车
@@ -189,7 +189,7 @@
           },
             h('span', { className: 'ci-name' }, byDigits ? st.name : markMatch(st.name, query)),
             h('span', { className: 'ci-code' }, byDigits ? markMatch(st.code, query) : st.code),
-            held.has(st.code) ? h('span', { className: 'ci-tag' }, '持仓') : null,
+            held.has(st.code) ? h('span', { className: 'ci-tag' }, tagLabel) : null,
             h('span', { className: 'ci-ind' }, st.sw2 || ''),
             h('span', { className: 'ci-pct ' + signCls(st.pct) }, fmtPct(st.pct)),
           )),

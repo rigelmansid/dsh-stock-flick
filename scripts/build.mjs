@@ -10,6 +10,8 @@ import path from 'node:path';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PARTS = [
   'src/head.js',
+  'src/i18n-data.js',
+  'src/i18n.js',
   'src/core.js',
   'src/data-hooks.js',
   'src/map.js',

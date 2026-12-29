@@ -12,6 +12,16 @@
         if (open && presetCode) setCode(presetCode);
       }, [open, presetCode]);
 
+      useEffect(() => {
+        if (!open) return undefined;
+        const onDocDown = (e) => {
+          if (e.target?.closest?.('#alertDrawer')) return;
+          onClose();
+        };
+        document.addEventListener('mousedown', onDocDown);
+        return () => document.removeEventListener('mousedown', onDocDown);
+      }, [open, onClose]);
+
       const add = (e) => {
         e.preventDefault();
         const c = String(code).trim().padStart(6, '0');

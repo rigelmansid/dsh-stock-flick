@@ -301,8 +301,11 @@
     function WatchView({ snap, db, updateDb, pushToast, onLocate, onKline, onOpenAlerts, locateCode }) {
       const [sel, setSel] = useState(null);
       const [input, setInput] = useState('');
+      const [pickedCode, setPickedCode] = useState('');
       const [err, setErr] = useState('');
       const byCode = useMemo(() => new Map((snap?.stocks || []).map((s) => [s.code, s])), [snap]);
+      const watchSet = useMemo(() => new Set(db.watch), [db.watch]);
+      const pickedStock = pickedCode ? byCode.get(pickedCode) : null;
       const dragPreviewRef = useRef(null);
       const dropCommitted = useRef(false);
       const dragStateRef = useRef(null);
@@ -326,7 +329,7 @@
           const m = part.match(/(\d{6})/);
           if (m && !codes.includes(m[1])) codes.push(m[1]);
         }
-        if (!codes.length) { setErr('请输入 6 位 A 股代码'); return; }
+        if (!codes.length) { setErr('请在下拉里选一只股票，或输入 6 位 A 股代码'); return; }
         const unknown = codes.filter((c) => !byCode.has(c));
         const dup = codes.filter((c) => db.watch.includes(c));
         const fresh = codes.filter((c) => byCode.has(c) && !db.watch.includes(c));
@@ -338,6 +341,7 @@
           updateDb((d) => ({ ...d, watch: [...d.watch, ...fresh] }));
           setSel(fresh[0]);
           setInput('');
+          setPickedCode('');
           pushToast('已加入自选', fresh.map((c) => byCode.get(c)?.name || c).join('、'));
         }
         const notes = [];
@@ -531,6 +535,18 @@
       const stock = sel ? byCode.get(sel) : null;
       const meta = snap?.meta;
       const asof = meta ? `${meta.session} · 行情 ${meta.tickTime ? meta.tickTime.slice(11) : '—'}` : '等待行情…';
+      const onStockQuery = (text) => {
+        setInput(text);
+        setErr('');
+        const t = text.trim();
+        if (/^\d{6}$/.test(t) && byCode.has(t)) setPickedCode(t);
+        else setPickedCode('');
+      };
+      const onStockPick = (st) => {
+        setPickedCode(st.code);
+        setInput(`${st.name} ${st.code}`);
+        setErr('');
+      };
 
       return h('main', { id: 'watchView', className: 'watch-page' },
         h('div', { className: 'watch-head' },
@@ -552,16 +568,18 @@
             h('form', {
               className: 'wl-add',
               onSubmit: (e) => { e.preventDefault(); addCodes(input); },
+              noValidate: true,
             },
-              h('input', {
-                className: 'wl-input', value: input, placeholder: '输入 6 位代码，如 600519',
-                autoComplete: 'off', spellCheck: false,
-                onChange: (e) => { setInput(e.target.value); setErr(''); },
+              h(StockPicker, {
+                inputId: 'wsearch', stocks: snap?.stocks, query: input, selected: pickedStock, held: watchSet,
+                onQuery: onStockQuery, onPick: onStockPick,
+                placeholder: '名称或代码，如 茅台 / 600519',
+                tagLabel: '已自选',
               }),
               h('button', { className: 'wl-add-btn', type: 'submit' }, '添加'),
             ),
             err ? h('div', { className: 'wl-error' }, err) : null,
-            h('p', { className: 'wl-hint' }, `支持 A 股 6 位代码；逗号或空格分隔可一次添加多个，最多 ${MAX_WATCH} 只。自选保存在 Host，换窗口也一致。按住卡片上下拖动可调整顺序，拖动时的蓝色插入线就是落点。`),
+            h('p', { className: 'wl-hint' }, `输入股票名称或 6 位代码，在下拉里选一只；也可直接粘贴多个 6 位代码（逗号或空格分隔），最多 ${MAX_WATCH} 只。自选保存在 Host，换窗口也一致。按住卡片上下拖动可调整顺序，拖动时的蓝色插入线就是落点。`),
             h('div', { className: 'wl-imports' },
               h('label', { className: 'wl-link' }, '导入 .md',
                 h('input', {
@@ -583,8 +601,8 @@
             ),
             db.watch.length ? null : h('div', { className: 'wl-empty' },
               h('strong', null, '还没有自选股'),
-              h('p', null, '输入股票代码，开始跟踪走势与涨跌分析。'),
-              h('small', null, '试试：600519 · 000001 · 300750'),
+              h('p', null, '输入股票名称或代码，开始跟踪走势与涨跌分析。'),
+              h('small', null, '试试：茅台 · 600519 · 000001 · 300750'),
             ),
           ),
           sel
@@ -595,8 +613,8 @@
             : h('section', { className: 'wd-detail' },
               h('div', { className: 'wd-empty' },
                 h('strong', null, '还没有自选股'),
-                h('p', null, '输入股票代码，开始跟踪走势与涨跌分析。'),
-                h('small', null, '试试：600519 · 000001 · 300750'),
+                h('p', null, '输入股票名称或代码，开始跟踪走势与涨跌分析。'),
+                h('small', null, '试试：茅台 · 600519 · 000001 · 300750'),
               ),
             ),
         ),

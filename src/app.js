@@ -15,6 +15,30 @@
       );
     }
 
+    function useSystemTheme() {
+      const read = () => {
+        try {
+          return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        } catch {
+          return 'dark';
+        }
+      };
+      const [theme, setTheme] = useState(read);
+      useEffect(() => {
+        let mq;
+        try { mq = window.matchMedia('(prefers-color-scheme: light)'); } catch { return undefined; }
+        const onChange = () => setTheme(mq.matches ? 'light' : 'dark');
+        onChange();
+        if (mq.addEventListener) mq.addEventListener('change', onChange);
+        else if (mq.addListener) mq.addListener(onChange);
+        return () => {
+          if (mq.removeEventListener) mq.removeEventListener('change', onChange);
+          else if (mq.removeListener) mq.removeListener(onChange);
+        };
+      }, []);
+      return theme;
+    }
+
     function App() {
       const { snap, db, ready, error, setError, snapshotAt, savedAt, countdown, loadSnapshot, updateDb, replaceDb } = useAppData();
       const { toasts, push } = useToasts();
@@ -26,9 +50,15 @@
       const [klineCode, setKlineCode] = useState(null);
       const [locate, setLocate] = useState(null);
       const [dataMenu, setDataMenu] = useState(false);
+      const [settingsOpen, setSettingsOpen] = useState(false);
       const indsInit = useRef(false);
+      const systemTheme = useSystemTheme();
 
       const byCode = useMemo(() => new Map((snap?.stocks || []).map((s) => [s.code, s])), [snap]);
+      const lang = normalizeLang(db.settings.lang);
+      setLang(lang);
+      const themePref = ['system', 'light', 'dark'].includes(db.settings.theme) ? db.settings.theme : 'system';
+      const effectiveTheme = themePref === 'system' ? systemTheme : themePref;
 
       const period = db.settings.period || 'day';
       // 快照刚从随包种子回退时（generatedAt 很旧）先别按旧交易日建周/月基准，等实时快照到位
@@ -62,6 +92,7 @@
         const onDoc = (e) => {
           if (!e.target.closest?.('.ind-wrap')) setFilterOpen(false);
           if (!e.target.closest?.('.data-menu')) setDataMenu(false);
+          if (!e.target.closest?.('.settings-wrap')) setSettingsOpen(false);
         };
         document.addEventListener('click', onDoc);
         return () => document.removeEventListener('click', onDoc);
@@ -74,6 +105,7 @@
           setAlertsOpen(false);
           setFilterOpen(false);
           setDataMenu(false);
+          setSettingsOpen(false);
         };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
@@ -176,7 +208,10 @@
       const indTotal = snap?.industries.length || 0;
       const indOn = inds ? inds.size : indTotal;
 
-      return h('div', { className: 'sf-app' },
+      const themeOptions = [['light', '浅色'], ['dark', '深色'], ['system', '跟随系统']];
+      const langOptions = [['zh-Hans', '简体中文'], ['zh-Hant', '繁体中文'], ['en', 'English']];
+
+      return h('div', { className: 'sf-app', 'data-theme': effectiveTheme, lang: lang },
         h('header', { id: 'top' },
           h('div', { className: 'brand' }, 'stock flick', h('span', { className: 'tag' }, 'P2')),
           h('nav', { className: 'tabs' },
@@ -219,6 +254,32 @@
               onClick: () => openAlerts(''),
             }, '预警 ', h('span', { className: 'n' }, alertOn)),
             h('button', { className: 'btn', title: '立即刷新快照', onClick: () => loadSnapshot(true) }, '刷新'),
+            h('div', { className: 'settings-wrap', style: { position: 'relative' } },
+              h('button', {
+                className: 'btn', title: '设置',
+                onClick: (e) => { e.stopPropagation(); setSettingsOpen((v) => !v); },
+              }, '⚙ ', '设置'),
+              settingsOpen ? h('div', {
+                className: 'dropdown settings-menu',
+                style: { right: 0, top: 34, width: 250, padding: 10 },
+                onClick: (e) => e.stopPropagation(),
+              },
+                h('div', { className: 'settings-title' }, '外观'),
+                h('div', { className: 'seg settings-options' },
+                  themeOptions.map(([k, l]) => h('button', {
+                    key: k, type: 'button', className: themePref === k ? 'on' : '',
+                    onClick: () => updateDb((d) => ({ ...d, settings: { ...d.settings, theme: k } })),
+                  }, l)),
+                ),
+                h('div', { className: 'settings-title', style: { marginTop: 12 } }, '语言'),
+                h('div', { className: 'seg settings-options' },
+                  langOptions.map(([k, l]) => h('button', {
+                    key: k, type: 'button', className: lang === k ? 'on' : '',
+                    onClick: () => updateDb((d) => ({ ...d, settings: { ...d.settings, lang: k } })),
+                  }, l)),
+                ),
+              ) : null,
+            ),
             h('div', { className: 'data-menu', style: { position: 'relative' } },
               h('button', {
                 className: 'btn', title: '数据',
@@ -253,6 +314,7 @@
             pushToast: push,
             onKline: setKlineCode,
             onOpenAlerts: openAlerts,
+            onLocate: locateTo,
             locate,
             active: tab === 'map',
             overlayOpen: Boolean(klineCode) || alertsOpen,
@@ -287,12 +349,14 @@
     function injectCss() {
       if (typeof document === 'undefined') return;
       const id = 'dsh-stock-flick/app.css';
-      if (document.querySelector(`style[data-plugin-css="${id}"]`)) return;
-      const tag = document.createElement('style');
-      tag.dataset.plugin = 'dsh-stock-flick';
-      tag.dataset.pluginCss = id;
-      tag.textContent = CSS;
-      document.head.appendChild(tag);
+      let tag = document.querySelector(`style[data-plugin-css="${id}"]`);
+      if (!tag) {
+        tag = document.createElement('style');
+        tag.dataset.plugin = 'dsh-stock-flick';
+        tag.dataset.pluginCss = id;
+        document.head.appendChild(tag);
+      }
+      if (tag.textContent !== CSS) tag.textContent = CSS;
     }
 
     function apply(ctx) {
